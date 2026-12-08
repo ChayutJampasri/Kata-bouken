@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kata Bouken - แฟลชการ์ดจำตัวอักษรและคำศัพท์คาตาคานะ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Noto Sans JP, Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+                        jp: ['"Noto Sans JP"', 'sans-serif'],
+                        romaji: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        washi: '#FAF8F5',
+                        washiDark: '#F0ECE3',
+                        indigoJP: '#1E3A5F',
+                        indigoLight: '#2E5A88',
+                        vermilion: '#E04F33',
+                        vermilionLight: '#FDF0ED',
+                        matcha: '#3B7A57',
+                        ink: '#22252A',
+                        mutedInk: '#6B7280'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom styles for 3D Flip Cards & Smooth Drawer Transitions */
+        body {
+            background-color: #FAF8F5;
+            color: #22252A;
+            background-image: radial-gradient(#E5DFD3 1px, transparent 1px);
+            background-size: 24px 24px;
+            overflow-x: hidden;
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .preserve-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F0ECE3;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C7BFA9;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A69D85;
+        }
+
+        /* Active pulse for audio button */
+        @keyframes soundWave {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        .speaking {
+            animation: soundWave 0.5s ease-in-out;
+        }
+
+        /* Start screen subtle floating animation & smooth exit */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(-3deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+        .animate-float-slow {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+        .start-screen-hidden {
+            opacity: 0;
+            transform: scale(1.03);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-vermilion selection:text-white">
+
+    <!-- ==================== FULL-SCREEN START / WELCOME SCREEN ==================== -->
+    <div id="start-screen" class="fixed inset-0 z-50 bg-washi flex items-center justify-center p-4 sm:p-6 transition-all duration-500 ease-out overflow-y-auto"
+         style="background-image: radial-gradient(#E5DFD3 1.2px, transparent 1.2px); background-size: 24px 24px;">
+        
+        <!-- Decorative Subtle Background Katakana Watermarks -->
+        <div aria-hidden="true" class="pointer-events-none select-none fixed inset-0 overflow-hidden opacity-[0.04] font-jp font-black text-indigoJP">
+            <span class="absolute top-8 left-8 text-8xl sm:text-9xl">ア</span>
+            <span class="absolute top-16 right-12 text-7xl sm:text-9xl">カ</span>
+            <span class="absolute bottom-14 left-12 text-7xl sm:text-9xl">サ</span>
+            <span class="absolute bottom-10 right-10 text-8xl sm:text-9xl">ン</span>
+        </div>
+
+        <!-- Center Content Card -->
+        <div class="relative max-w-xl w-full bg-white/95 backdrop-blur-md rounded-[2.25rem] p-7 sm:p-10 shadow-2xl border-2 border-stone-200/80 text-center space-y-6 my-auto">
+            
+            <!-- Top Emblem Badge -->
+            <div class="flex flex-col items-center">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-vermilion to-rose-600 text-white font-jp font-black text-4xl sm:text-5xl flex items-center justify-center shadow-lg mb-4 animate-float-slow select-none">
+                    カタ
+                </div>
+                <span class="px-3.5 py-1 rounded-full bg-indigoJP/10 text-indigoJP font-romaji font-extrabold text-xs tracking-widest uppercase">
+                    KATA BOUKEN • カタカナ
+                </span>
+            </div>
+
+            <!-- Main Title & Subtitle -->
+            <div class="space-y-2">
+                <h1 class="text-2xl sm:text-4xl font-black text-indigoJP tracking-tight leading-snug">
+                    เรียนรู้และจำตัวอักษร<span class="text-vermilion">คาตาคานะ</span>
+                </h1>
+                <p class="text-sm sm:text-base text-mutedInk max-w-md mx-auto leading-relaxed">
+                    ฝึกอ่านตัวอักษร Katakana ครบทุกวรรคเสียง พร้อมแฟลชการ์ดคำศัพท์และควิซทบทวนแบบอินเทอร์แอคทีฟ
+                </p>
+            </div>
+
+            <!-- 4-Feature Quick Summary Pills -->
+            <div class="grid grid-cols-2 gap-2.5 text-left max-w-md mx-auto pt-1">
+                <div class="p-3 rounded-2xl bg-washi border border-stone-200/80 flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-xl bg-indigoJP text-white font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                    <span class="text-xs sm:text-sm font-bold text-indigoJP">ตารางเสียงใส-ขุ่น</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-washi border border-stone-200/80 flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-xl bg-indigoJP text-white font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                    <span class="text-xs sm:text-sm font-bold text-indigoJP">แฟลชการ์ดตัวอักษร</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-washi border border-stone-200/80 flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-xl bg-vermilion text-white font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                    <span class="text-xs sm:text-sm font-bold text-indigoJP">คำศัพท์ 25 คำ</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-washi border border-stone-200/80 flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-xl bg-matcha text-white font-bold text-xs flex items-center justify-center shrink-0">4</span>
+                    <span class="text-xs sm:text-sm font-bold text-indigoJP">ควิซทบทวน</span>
+                </div>
+            </div>
+
+            <!-- Prominent Center Start Button -->
+            <div class="pt-2">
+                <button id="enter-app-btn" onclick="enterApp()" class="w-full sm:w-auto min-w-[260px] py-4 px-8 rounded-2xl bg-gradient-to-r from-indigoJP via-indigoLight to-indigoJP hover:from-vermilion hover:to-rose-600 text-white font-bold text-lg sm:text-xl shadow-xl hover:shadow-2xl transform hover:-translate-y-0.5 active:scale-95 transition-all duration-300 inline-flex items-center justify-center gap-3 cursor-pointer group">
+                    <span>คลิกเพื่อเข้าสู่บทเรียน</span>
+                    <svg class="w-6 h-6 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                    </svg>
+                </button>
+                <p class="text-[11px] text-mutedInk mt-3">
+                    กดปุ่มตรงกลางหน้าจอ หรือกดปุ่ม <kbd class="px-1.5 py-0.5 rounded bg-washiDark border border-stone-300 font-romaji font-semibold text-ink">Enter</kbd> เพื่อเริ่มต้น
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOP HEADER BAR ==================== -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <!-- Left: Hamburger Menu Button (สามขีด) + Brand -->
+            <div class="flex items-center gap-3">
+                <button id="menu-toggle-btn" aria-label="เปิดเมนูหมวดหมู่" class="p-2.5 rounded-xl bg-washiDark/70 hover:bg-indigoJP hover:text-white text-indigoJP transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigoJP active:scale-95">
+                    <!-- Three-line Hamburger Icon -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-vermilion text-white font-jp font-black text-lg flex items-center justify-center shadow-sm">カ</span>
+                    <div>
+                        <h1 class="font-bold text-base sm:text-lg text-indigoJP leading-tight">Kata Bouken</h1>
+                        <p id="header-subtitle" class="text-xs text-mutedInk font-medium">1. ตารางตัวอักษร Katakana</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Quick Mode Indicator Badge -->
+            <div class="hidden sm:flex items-center gap-2 bg-washiDark/60 px-3 py-1.5 rounded-full border border-stone-200/70">
+                <span class="w-2 h-2 rounded-full bg-matcha animate-pulse"></span>
+                <span class="text-xs font-semibold text-indigoJP">คลิกเมนู ☰ มุมซ้ายเพื่อเปลี่ยนโหมด</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== SIDEBAR DRAWER (SLIDE-OUT MENU) ==================== -->
+    <!-- Backdrop Overlay -->
+    <div id="drawer-backdrop" class="fixed inset-0 bg-ink/40 backdrop-blur-xs z-40 hidden opacity-0 transition-opacity duration-300"></div>
+
+    <!-- Drawer Panel -->
+    <aside id="sidebar-drawer" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white z-50 shadow-2xl transform -translate-x-full transition-transform duration-300 ease-out flex flex-col border-r border-stone-200">
+        <!-- Drawer Header -->
+        <div class="p-5 bg-indigoJP text-white flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-vermilion flex items-center justify-center font-jp font-black text-xl shadow-inner">
+                    ア
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg leading-tight">หมวดหมู่การเรียนรู้</h2>
+                    <p class="text-xs text-blue-200">เลือกโหมดที่ต้องการฝึกฝน</p>
+                </div>
+            </div>
+            <button id="menu-close-btn" aria-label="ปิดเมนู" class="p-2 rounded-lg hover:bg-white/15 text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex-1 p-4 space-y-2.5 overflow-y-auto">
+            <button onclick="switchSection('chart')" data-nav="chart" class="nav-item w-full text-left p-3.5 rounded-2xl flex items-start gap-3.5 transition-all duration-200 bg-indigoJP text-white shadow-md">
+                <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">1</span>
+                <div>
+                    <div class="font-bold text-sm sm:text-base">ตารางตัวอักษร Katakana</div>
+                    <div class="text-xs opacity-85 mt-0.5">เสียงใส & เสียงขุ่น (อักษร + โรมาจิ)</div>
+                </div>
+            </button>
+
+            <button onclick="switchSection('char-cards')" data-nav="char-cards" class="nav-item w-full text-left p-3.5 rounded-2xl flex items-start gap-3.5 transition-all duration-200 hover:bg-washiDark text-ink">
+                <span class="w-8 h-8 rounded-xl bg-indigoJP/10 text-indigoJP flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">2</span>
+                <div>
+                    <div class="font-bold text-sm sm:text-base">แฟลชการ์ดตัวอักษร</div>
+                    <div class="text-xs text-mutedInk mt-0.5">เน้นโรมาจิ + คำอ่านไทย + ตัวอย่างศัพท์</div>
+                </div>
+            </button>
+
+            <button onclick="switchSection('vocab-cards')" data-nav="vocab-cards" class="nav-item w-full text-left p-3.5 rounded-2xl flex items-start gap-3.5 transition-all duration-200 hover:bg-washiDark text-ink">
+                <span class="nav-badge w-8 h-8 rounded-xl bg-vermilion/10 text-vermilion flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">3</span>
+                <div class="min-w-0 flex-1">
+                    <div class="nav-title font-bold text-sm sm:text-base text-ink leading-snug">แฟลชการ์ดจำคำศัพท์</div>
+                    <div class="nav-sub text-xs text-mutedInk mt-0.5 leading-snug">25 คำศัพท์จากภาพเรียน + รูปภาพประกอบ</div>
+                </div>
+            </button>
+
+            <button onclick="switchSection('quiz')" data-nav="quiz" class="nav-item w-full text-left p-3.5 rounded-2xl flex items-start gap-3.5 transition-all duration-200 hover:bg-washiDark text-ink">
+                <span class="nav-badge w-8 h-8 rounded-xl bg-matcha/15 text-matcha flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">4</span>
+                <div class="min-w-0 flex-1">
+                    <div class="nav-title font-bold text-sm sm:text-base text-ink leading-snug">ควิซทบทวน Katakana</div>
+                    <div class="nav-sub text-xs text-mutedInk mt-0.5 leading-snug">เลือกตอบ 4 ตัวเลือก & พิมพ์โรมาจิ</div>
+                </div>
+            </button>
+        </nav>
+
+        <!-- Drawer Footer Info & Return to Start Screen -->
+        <div class="p-4 border-t border-stone-200 bg-washi space-y-2.5">
+            <button onclick="showStartScreen()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-indigoJP hover:text-white text-indigoJP border border-stone-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors shadow-2xs">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                กลับหน้าเริ่มต้น
+            </button>
+            <div class="text-xs text-mutedInk text-center">
+                กดที่ไอคอนลำโพง 🔊 เพื่อฟังเสียงอ่านภาษาญี่ปุ่น
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ============================================================
+             SECTION 1: ตารางตัวอักษร KATAKANA (KATAKANA CHART)
+             ============================================================ -->
+        <section id="section-chart" class="space-y-6">
+            <!-- Section Header & Filter Tabs -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-indigoJP/10 text-indigoJP text-xs font-bold mb-1.5">หมวดที่ 1 • ตารางพื้นฐาน</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-indigoJP">ตารางตัวอักษร Katakana</h2>
+                    <p class="text-sm text-mutedInk mt-0.5">จัดเรียงตรงตามวรรคเสียง (แสดงเฉพาะตัวอักษรและโรมาจิ • กดที่ช่องเพื่อฟังเสียง)</p>
+                </div>
+
+                <!-- Sound Type Switcher -->
+                <div class="flex bg-washiDark p-1.5 rounded-2xl self-start sm:self-center">
+                    <button onclick="setChartTab('seion')" id="chart-tab-seion" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigoJP text-white shadow-xs transition-all">
+                        เสียงใส (Seion)
+                    </button>
+                    <button onclick="setChartTab('dakuon')" id="chart-tab-dakuon" class="px-4 py-2 rounded-xl text-sm font-bold text-mutedInk hover:text-indigoJP transition-all">
+                        เสียงขุ่น / กึ่งขุ่น
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table Wrapper -->
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-stone-200/80 overflow-x-auto">
+                <div id="chart-container" class="min-w-[320px]">
+                    <!-- Populated via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             SECTION 2: แฟลชการ์ดตัวอักษร (CHARACTER FLASHCARDS)
+             ============================================================ -->
+        <section id="section-char-cards" class="hidden space-y-6">
+            <!-- Controls Bar -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-stone-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-indigoJP/10 text-indigoJP text-xs font-bold mb-1">หมวดที่ 2 • แฟลชการ์ดตัวอักษร</span>
+                    <h2 class="text-xl font-bold text-indigoJP">ฝึกจำตัวอักษร Katakana</h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Filter group -->
+                    <select id="char-filter-select" onchange="filterCharDeck()" class="px-3.5 py-2 rounded-xl bg-washiDark border border-stone-200 text-sm font-semibold text-indigoJP focus:outline-none focus:ring-2 focus:ring-indigoJP">
+                        <option value="all">ทั้งหมด (71 ตัว)</option>
+                        <option value="seion">เฉพาะเสียงใส (46 ตัว)</option>
+                        <option value="dakuon">เฉพาะเสียงขุ่น/กึ่งขุ่น (25 ตัว)</option>
+                    </select>
+
+                    <!-- Shuffle button -->
+                    <button onclick="shuffleCharDeck()" class="px-3.5 py-2 rounded-xl bg-vermilionLight text-vermilion hover:bg-vermilion hover:text-white font-bold text-sm flex items-center gap-1.5 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        สลับการ์ด
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Indicator -->
+            <div class="flex items-center justify-between px-2 text-sm font-semibold text-mutedInk">
+                <span id="char-card-counter">ใบที่ 1 / 71</span>
+                <span class="text-xs bg-white px-3 py-1 rounded-full border border-stone-200">แตะที่การ์ดเพื่อพลิกดูคำอ่าน</span>
+            </div>
+
+            <!-- 3D Flip Card Container -->
+            <div class="max-w-md mx-auto perspective-1000">
+                <div id="char-flip-card" onclick="flipCharCard()" class="relative w-full h-[420px] sm:h-[450px] cursor-pointer preserve-3d">
+                    
+                    <!-- FRONT OF CARD -->
+                    <div class="absolute inset-0 backface-hidden bg-white rounded-[2rem] shadow-lg border-2 border-stone-200/80 p-6 flex flex-col justify-between items-center">
+                        <div class="w-full flex justify-between items-center">
+                            <span id="char-front-badge" class="px-3 py-1 rounded-full bg-washiDark text-indigoJP text-xs font-bold">เสียงใส • วรรค อะ</span>
+                            <button onclick="event.stopPropagation(); speakCurrentChar();" aria-label="ฟังเสียงอ่าน" class="audio-btn p-3 rounded-2xl bg-indigoJP/10 hover:bg-indigoJP text-indigoJP hover:text-white transition-all active:scale-90">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                            </button>
+                        </div>
+
+                        <!-- Huge Katakana Character -->
+                        <div class="my-auto text-center">
+                            <div id="char-front-kana" class="font-jp font-black text-[8.5rem] sm:text-[9.5rem] text-indigoJP leading-none select-none drop-shadow-xs">
+                                ア
+                            </div>
+                        </div>
+
+                        <div class="text-xs font-semibold text-mutedInk flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-vermilion" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            แตะเพื่อพลิกดูเฉลย
+                        </div>
+                    </div>
+
+                    <!-- BACK OF CARD -->
+                    <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white rounded-[2rem] shadow-lg border-2 border-indigoJP/30 p-6 flex flex-col justify-between">
+                        <!-- Top Row: Small Kana + Speaker -->
+                        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span id="char-back-kana" class="font-jp font-black text-3xl text-indigoJP bg-washiDark w-12 h-12 rounded-2xl flex items-center justify-center">ア</span>
+                                <span id="char-back-row" class="text-xs font-bold text-mutedInk">วรรค อะ</span>
+                            </div>
+                            <button onclick="event.stopPropagation(); speakCurrentChar();" class="audio-btn p-2.5 rounded-xl bg-vermilionLight text-vermilion hover:bg-vermilion hover:text-white transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                            </button>
+                        </div>
+
+                        <!-- Center: Emphasized Romaji (LARGE & VIBRANT) vs Subtle Thai Reading (SMALLER) -->
+                        <div class="my-auto text-center py-2">
+                            <div class="text-xs uppercase tracking-wider font-bold text-mutedInk mb-1">ROMAJI</div>
+                            <div id="char-back-romaji" class="font-romaji font-black text-6xl sm:text-7xl text-vermilion tracking-tight leading-none mb-3 drop-shadow-xs">
+                                a
+                            </div>
+                            <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-stone-100 text-stone-500 text-sm font-medium">
+                                <span>เสียงไทย:</span>
+                                <span id="char-back-thai" class="font-semibold text-stone-600">อะ</span>
+                            </div>
+                        </div>
+
+                        <!-- Bottom: Example Vocabulary Box -->
+                        <div onclick="event.stopPropagation(); speakCurrentCharExample();" class="bg-indigoJP/5 hover:bg-indigoJP/10 border border-indigoJP/15 rounded-2xl p-4 transition-colors cursor-pointer">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-indigoJP">ตัวอย่างคำศัพท์ (แตะฟังเสียง)</span>
+                                <span class="text-xs text-indigoJP">🔊</span>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-2 flex-wrap">
+                                <span id="char-ex-jp" class="font-jp font-bold text-xl text-indigoJP">アイス</span>
+                                <span id="char-ex-romaji" class="font-romaji font-extrabold text-base text-vermilion">aisu</span>
+                            </div>
+                            <div id="char-ex-thai" class="text-xs text-mutedInk mt-0.5">ไอศกรีม</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="max-w-md mx-auto flex items-center justify-between gap-4 pt-2">
+                <button onclick="prevCharCard()" class="flex-1 py-3.5 px-5 rounded-2xl bg-white hover:bg-washiDark text-indigoJP font-bold shadow-xs border border-stone-200 flex items-center justify-center gap-2 transition-all active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+                    ก่อนหน้า
+                </button>
+                <button onclick="nextCharCard()" class="flex-1 py-3.5 px-5 rounded-2xl bg-indigoJP hover:bg-indigoLight text-white font-bold shadow-md flex items-center justify-center gap-2 transition-all active:scale-95">
+                    ถัดไป
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             SECTION 3: แฟลชการ์ดจำคำศัพท์ (VOCABULARY FLASHCARDS FROM PHOTO)
+             ============================================================ -->
+        <section id="section-vocab-cards" class="hidden space-y-6">
+            <!-- Header Bar -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-vermilionLight text-vermilion text-xs font-bold mb-1">หมวดที่ 3 • คำศัพท์จากภาพเรียน (25 คำ)</span>
+                    <h2 class="text-xl font-bold text-indigoJP">แฟลชการ์ดคำศัพท์ Katakana</h2>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleVocabListModal()" class="px-3.5 py-2 rounded-xl bg-washiDark hover:bg-stone-200 text-indigoJP font-bold text-sm transition-colors">
+                        ดูรายการทั้งหมด (25)
+                    </button>
+                    <button onclick="shuffleVocabDeck()" class="px-3.5 py-2 rounded-xl bg-vermilionLight text-vermilion hover:bg-vermilion hover:text-white font-bold text-sm flex items-center gap-1.5 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        สลับการ์ด
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress & Mastery Bar -->
+            <div class="max-w-md mx-auto space-y-2">
+                <div class="flex items-center justify-between text-sm font-semibold">
+                    <span id="vocab-card-counter" class="text-indigoJP">คำที่ 1 / 25</span>
+                    <span id="vocab-mastered-count" class="text-matcha">จำได้แล้ว: 0 / 25</span>
+                </div>
+                <div class="w-full h-2.5 bg-washiDark rounded-full overflow-hidden">
+                    <div id="vocab-progress-bar" class="h-full bg-matcha transition-all duration-300" style="width: 4%"></div>
+                </div>
+            </div>
+
+            <!-- 3D Flip Card for Vocabulary -->
+            <div class="max-w-md mx-auto perspective-1000">
+                <div id="vocab-flip-card" onclick="flipVocabCard()" class="relative w-full h-[450px] sm:h-[470px] cursor-pointer preserve-3d">
+                    
+                    <!-- FRONT OF VOCAB CARD (Illustration + Katakana) -->
+                    <div class="absolute inset-0 backface-hidden bg-white rounded-[2rem] shadow-lg border-2 border-stone-200/80 p-6 flex flex-col justify-between items-center">
+                        <div class="w-full flex justify-between items-center">
+                            <span id="vocab-mastered-badge" class="px-3 py-1 rounded-full bg-washiDark text-mutedInk text-xs font-bold">ยังไม่ระบุสถานะ</span>
+                            <button onclick="event.stopPropagation(); speakCurrentVocab();" aria-label="ฟังเสียงคำศัพท์" class="audio-btn p-3 rounded-2xl bg-vermilionLight hover:bg-vermilion text-vermilion hover:text-white transition-all active:scale-90">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                            </button>
+                        </div>
+
+                        <!-- Custom Illustration Box (รูปตัวอย่าง) -->
+                        <div class="my-auto flex flex-col items-center text-center w-full">
+                            <div id="vocab-front-illustration" class="w-36 h-36 sm:w-40 sm:h-40 rounded-3xl bg-washi flex items-center justify-center p-4 mb-5 shadow-inner border border-stone-200/60">
+                                <!-- SVG injected here -->
+                            </div>
+                            <div id="vocab-front-kana" class="font-jp font-black text-4xl sm:text-5xl text-indigoJP tracking-wide">
+                                アイス
+                            </div>
+                        </div>
+
+                        <div class="text-xs font-semibold text-mutedInk">
+                            แตะการ์ดเพื่อดูโรมาจิและความหมายภาษาไทย
+                        </div>
+                    </div>
+
+                    <!-- BACK OF VOCAB CARD (Romaji Emphasized + Thai Meaning + Mini Illustration) -->
+                    <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white rounded-[2rem] shadow-lg border-2 border-vermilion/30 p-6 flex flex-col justify-between">
+                        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                            <div class="flex items-center gap-3">
+                                <div id="vocab-back-mini-img" class="w-12 h-12 rounded-2xl bg-washi p-2 flex items-center justify-center border border-stone-200/60">
+                                    <!-- Mini SVG -->
+                                </div>
+                                <div id="vocab-back-kana" class="font-jp font-black text-2xl text-indigoJP">アイス</div>
+                            </div>
+                            <button onclick="event.stopPropagation(); speakCurrentVocab();" class="audio-btn p-2.5 rounded-xl bg-indigoJP/10 text-indigoJP hover:bg-indigoJP hover:text-white transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                            </button>
+                        </div>
+
+                        <!-- Center: Romaji + Thai Meaning -->
+                        <div class="my-auto text-center space-y-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-widest text-mutedInk">คำอ่านโรมาจิ</span>
+                                <div id="vocab-back-romaji" class="font-romaji font-black text-4xl sm:text-5xl text-vermilion mt-1 break-words">
+                                    aisu
+                                </div>
+                            </div>
+
+                            <div class="pt-2 border-t border-dashed border-stone-200">
+                                <span class="text-xs font-bold text-mutedInk">ความหมายภาษาไทย</span>
+                                <div id="vocab-back-thai" class="text-2xl font-bold text-indigoJP mt-1">
+                                    ไอศกรีม
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Self-Assessment Buttons inside Back Card -->
+                        <div class="grid grid-cols-2 gap-2.5 pt-2" onclick="event.stopPropagation()">
+                            <button onclick="markVocabStatus(false)" class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs sm:text-sm transition-colors">
+                                🔄 ทบทวนอีกครั้ง
+                            </button>
+                            <button onclick="markVocabStatus(true)" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-matcha border border-emerald-200 font-bold text-xs sm:text-sm transition-colors">
+                                ✅ จำได้แล้ว
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Prev / Next Navigation -->
+            <div class="max-w-md mx-auto flex items-center justify-between gap-4 pt-2">
+                <button onclick="prevVocabCard()" class="flex-1 py-3.5 px-5 rounded-2xl bg-white hover:bg-washiDark text-indigoJP font-bold shadow-xs border border-stone-200 flex items-center justify-center gap-2 transition-all active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+                    ก่อนหน้า
+                </button>
+                <button onclick="nextVocabCard()" class="flex-1 py-3.5 px-5 rounded-2xl bg-vermilion hover:bg-vermilion/90 text-white font-bold shadow-md flex items-center justify-center gap-2 transition-all active:scale-95">
+                    ถัดไป
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             SECTION 4: ควิซทบทวน (REVIEW QUIZ - 4-CHOICE & TYPING ROMAJI)
+             ============================================================ -->
+        <section id="section-quiz" class="hidden space-y-6">
+            <!-- Quiz Header & Selectors -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-stone-200/80 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-matcha/15 text-matcha text-xs font-bold mb-1">หมวดที่ 4 • แบบทดสอบทบทวน</span>
+                        <h2 class="text-xl font-bold text-indigoJP">ควิซทบทวน Katakana</h2>
+                        <p id="quiz-subtitle-hint" class="text-xs text-mutedInk mt-0.5">ดูตัวอักษร/คำศัพท์ แล้วเลือกคำอ่านโรมาจิ (Romaji) ที่ถูกต้องจาก 4 ตัวเลือก</p>
+                    </div>
+
+                    <!-- Quiz Scope Tabs (ผสมทั้งหมด / เฉพาะตัวอักษร / เฉพาะคำศัพท์) -->
+                    <div class="flex flex-wrap bg-washiDark p-1.5 rounded-2xl gap-1 self-start md:self-center">
+                        <button onclick="setQuizMode('mixed')" id="quiz-mode-mixed" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigoJP text-white shadow-xs transition-all">
+                            ผสมทั้งหมด
+                        </button>
+                        <button onclick="setQuizMode('char')" id="quiz-mode-char" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-mutedInk hover:text-indigoJP transition-all">
+                            เฉพาะตัวอักษร
+                        </button>
+                        <button onclick="setQuizMode('vocab')" id="quiz-mode-vocab" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-mutedInk hover:text-indigoJP transition-all">
+                            เฉพาะคำศัพท์
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Format Selector (4-Choice Romaji vs Typing Romaji) -->
+                <div class="pt-3 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <span class="text-xs font-bold text-indigoJP flex items-center gap-1.5">
+                        <span>รูปแบบการตอบ:</span>
+                    </span>
+                    <div class="grid grid-cols-2 sm:flex bg-washiDark p-1 rounded-2xl gap-1">
+                        <button onclick="setQuizFormat('choice')" id="quiz-format-choice" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-vermilion text-white shadow-xs transition-all">
+                            🔘 เลือกตอบ 4 ตัวเลือก (โรมาจิ)
+                        </button>
+                        <button onclick="setQuizFormat('typing')" id="quiz-format-typing" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-mutedInk hover:text-indigoJP transition-all">
+                            ⌨️ พิมพ์ตอบโรมาจิ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score & Streak Bar -->
+            <div class="max-w-lg mx-auto grid grid-cols-3 gap-3">
+                <div class="bg-white rounded-2xl p-3 text-center border border-stone-200/80 shadow-2xs">
+                    <div class="text-xs text-mutedInk font-semibold">ตอบถูก</div>
+                    <div id="quiz-score-correct" class="text-xl font-black text-matcha">0</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 text-center border border-stone-200/80 shadow-2xs">
+                    <div class="text-xs text-mutedInk font-semibold">ทำไปแล้ว</div>
+                    <div id="quiz-score-total" class="text-xl font-black text-indigoJP">0</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 text-center border border-stone-200/80 shadow-2xs">
+                    <div class="text-xs text-mutedInk font-semibold">ถูกต่อเนื่อง</div>
+                    <div id="quiz-streak" class="text-xl font-black text-vermilion">0 🔥</div>
+                </div>
+            </div>
+
+            <!-- Main Quiz Card -->
+            <div class="max-w-lg mx-auto bg-white rounded-[2rem] p-6 sm:p-8 shadow-lg border border-stone-200/80">
+                <!-- Question Type Pill -->
+                <div class="flex items-center justify-between mb-4">
+                    <span id="quiz-question-badge" class="px-3 py-1 rounded-full bg-indigoJP/10 text-indigoJP text-xs font-bold">คำถามตัวอักษร</span>
+                    <span id="quiz-action-hint" class="text-xs text-mutedInk">เลือกคำอ่านโรมาจิที่ถูกต้อง</span>
+                </div>
+
+                <!-- QUESTION PROMPT: ONLY Katakana shown (No image or hint before answering) -->
+                <div class="py-8 px-4 my-2 rounded-3xl bg-washi border border-stone-200/70 flex flex-col items-center justify-center min-h-[170px]">
+                    <div id="quiz-prompt-kana" class="font-jp font-black text-5xl sm:text-6xl text-indigoJP text-center tracking-wide select-none">
+                        ケーキ
+                    </div>
+                </div>
+
+                <!-- MODE A: 4-CHOICE ROMAJI OPTIONS -->
+                <div id="quiz-choices-container" class="mt-6 grid grid-cols-2 gap-3">
+                    <!-- 4 Romaji option buttons populated by JS -->
+                </div>
+
+                <!-- MODE B: ANSWER INPUT FORM (Visible only in typing mode before answering) -->
+                <form id="quiz-form" onsubmit="submitQuizAnswer(event)" class="hidden mt-6 space-y-3">
+                    <div>
+                        <label for="quiz-input" class="block text-xs font-bold text-indigoJP mb-1.5 ml-1">พิมพ์คำอ่านโรมาจิ (เช่น a, ka, keeki, koohii):</label>
+                        <input type="text" id="quiz-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์คำตอบโรมาจิที่นี่..." class="w-full px-5 py-4 rounded-2xl bg-washiDark/50 border-2 border-stone-300 focus:border-indigoJP focus:bg-white focus:outline-none font-romaji font-bold text-xl text-center text-ink transition-all">
+                    </div>
+                    <button type="submit" class="w-full py-4 rounded-2xl bg-indigoJP hover:bg-indigoLight text-white font-bold text-base shadow-md transition-all active:scale-98">
+                        ตรวจคำตอบ
+                    </button>
+                </form>
+
+                <!-- ANSWER REVEAL / SOLUTION BOX (ตอนเฉลย: แสดงทั้งรูป Katakana และ โรมาจิ ชัดเจน) -->
+                <div id="quiz-feedback-box" class="hidden mt-6 space-y-4">
+                    <!-- Status Banner -->
+                    <div id="quiz-status-banner" class="p-4 rounded-2xl flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span id="quiz-status-icon" class="text-2xl">✅</span>
+                            <div>
+                                <div id="quiz-status-title" class="font-bold text-base">ถูกต้องยอดเยี่ยม!</div>
+                                <div id="quiz-user-answer-display" class="text-xs opacity-85">คำตอบของคุณ: keeki</div>
+                            </div>
+                        </div>
+                        <button onclick="speakCurrentQuiz()" aria-label="ฟังเสียงเฉลย" class="audio-btn p-2.5 rounded-xl bg-white/80 hover:bg-white text-indigoJP shadow-2xs transition-transform active:scale-90">
+                            🔊
+                        </button>
+                    </div>
+
+                    <!-- Side-by-Side Katakana + Romaji Solution Display -->
+                    <div class="bg-washi rounded-2xl p-5 border-2 border-indigoJP/20">
+                        <div class="text-xs font-bold text-center text-mutedInk uppercase tracking-wider mb-3">เฉลย (ตัวอักษร Katakana & โรมาจิ)</div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                            <!-- Katakana Side (with visual icon if vocab) -->
+                            <div class="bg-white p-4 rounded-xl border border-stone-200/80 flex flex-col items-center justify-center text-center">
+                                <div id="quiz-reveal-svg" class="w-14 h-14 mb-1.5 flex items-center justify-center hidden"></div>
+                                <div class="text-[11px] font-bold text-mutedInk mb-0.5">KATAKANA</div>
+                                <div id="quiz-reveal-kana" class="font-jp font-black text-3xl text-indigoJP">ケーキ</div>
+                            </div>
+
+                            <!-- Romaji Side -->
+                            <div class="bg-white p-4 rounded-xl border border-vermilion/30 flex flex-col items-center justify-center text-center">
+                                <div class="text-[11px] font-bold text-mutedInk mb-0.5">ROMAJI</div>
+                                <div id="quiz-reveal-romaji" class="font-romaji font-black text-3xl text-vermilion">keeki</div>
+                                <div id="quiz-reveal-meaning" class="text-xs font-medium text-stone-500 mt-1">เค้ก</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Next Question Button -->
+                    <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="w-full py-4 rounded-2xl bg-vermilion hover:bg-vermilion/90 text-white font-bold text-base shadow-md flex items-center justify-center gap-2 transition-all active:scale-98">
+                        ข้อถัดไป
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== ALL 25 VOCABULARY LIST MODAL ==================== -->
+    <div id="vocab-list-modal" class="fixed inset-0 bg-ink/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-5 bg-indigoJP text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-lg">รายการคำศัพท์ทั้งหมด 25 คำ</h3>
+                    <p class="text-xs text-blue-200">คำศัพท์จากภาพเรียน (แตะเพื่อกระโดดไปยังการ์ดคำนั้น)</p>
+                </div>
+                <button onclick="toggleVocabListModal()" class="p-2 rounded-xl hover:bg-white/15">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="vocab-modal-grid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        /* =====================================================================
+           1. DATA REPOSITORY: KATAKANA CHARACTERS (SEION + DAKUON/HANDAKUON)
+           ===================================================================== */
+        
+        // Seion Table Rows (Aligned accurately by column: a, i, u, e, o; null = empty slot)
+        const seionTableData = [
+            { rowLabel: 'วรรค อะ', cells: [
+                { kana: 'ア', romaji: 'a' }, { kana: 'イ', romaji: 'i' }, { kana: 'ウ', romaji: 'u' }, { kana: 'エ', romaji: 'e' }, { kana: 'オ', romaji: 'o' }
+            ]},
+            { rowLabel: 'วรรค คะ', cells: [
+                { kana: 'カ', romaji: 'ka' }, { kana: 'キ', romaji: 'ki' }, { kana: 'ク', romaji: 'ku' }, { kana: 'ケ', romaji: 'ke' }, { kana: 'コ', romaji: 'ko' }
+            ]},
+            { rowLabel: 'วรรค ซะ', cells: [
+                { kana: 'サ', romaji: 'sa' }, { kana: 'シ', romaji: 'shi' }, { kana: 'ス', romaji: 'su' }, { kana: 'セ', romaji: 'se' }, { kana: 'ソ', romaji: 'so' }
+            ]},
+            { rowLabel: 'วรรค ทะ', cells: [
+                { kana: 'タ', romaji: 'ta' }, { kana: 'チ', romaji: 'chi' }, { kana: 'ツ', romaji: 'tsu' }, { kana: 'テ', romaji: 'te' }, { kana: 'ト', romaji: 'to' }
+            ]},
+            { rowLabel: 'วรรค นะ', cells: [
+                { kana: 'ナ', romaji: 'na' }, { kana: 'ニ', romaji: 'ni' }, { kana: 'ヌ', romaji: 'nu' }, { kana: 'ネ', romaji: 'ne' }, { kana: 'ノ', romaji: 'no' }
+            ]},
+            { rowLabel: 'วรรค ฮะ', cells: [
+                { kana: 'ハ', romaji: 'ha' }, { kana: 'ヒ', romaji: 'hi' }, { kana: 'フ', romaji: 'fu' }, { kana: 'ヘ', romaji: 'he' }, { kana: 'ホ', romaji: 'ho' }
+            ]},
+            { rowLabel: 'วรรค มะ', cells: [
+                { kana: 'マ', romaji: 'ma' }, { kana: 'ミ', romaji: 'mi' }, { kana: 'ム', romaji: 'mu' }, { kana: 'メ', romaji: 'me' }, { kana: 'モ', romaji: 'mo' }
+            ]},
+            { rowLabel: 'วรรค ยะ', cells: [
+                { kana: 'ヤ', romaji: 'ya' }, null, { kana: 'ユ', romaji: 'yu' }, null, { kana: 'ヨ', romaji: 'yo' }
+            ]},
+            { rowLabel: 'วรรค ระ', cells: [
+                { kana: 'ラ', romaji: 'ra' }, { kana: 'リ', romaji: 'ri' }, { kana: 'ル', romaji: 'ru' }, { kana: 'レ', romaji: 're' }, { kana: 'ロ', romaji: 'ro' }
+            ]},
+            { rowLabel: 'วรรค วะ', cells: [
+                { kana: 'ワ', romaji: 'wa' }, null, null, null, { kana: 'ヲ', romaji: 'wo' }
+            ]},
+            { rowLabel: 'วรรค อึน', cells: [
+                { kana: 'ン', romaji: 'n' }, null, null, null, null
+            ]}
+        ];
+
+        // Dakuon & Handakuon Table Rows
+        const dakuonTableData = [
+            { rowLabel: 'วรรค กะ (เสียงขุ่น)', cells: [
+                { kana: 'ガ', romaji: 'ga' }, { kana: 'ギ', romaji: 'gi' }, { kana: 'グ', romaji: 'gu' }, { kana: 'ゲ', romaji: 'ge' }, { kana: 'ゴ', romaji: 'go' }
+            ]},
+            { rowLabel: 'วรรค ซะ (เสียงขุ่น)', cells: [
+                { kana: 'ザ', romaji: 'za' }, { kana: 'ジ', romaji: 'ji' }, { kana: 'ズ', romaji: 'zu' }, { kana: 'ゼ', romaji: 'ze' }, { kana: 'ゾ', romaji: 'zo' }
+            ]},
+            { rowLabel: 'วรรค ดะ (เสียงขุ่น)', cells: [
+                { kana: 'ダ', romaji: 'da' }, { kana: 'ヂ', romaji: 'ji (di)' }, { kana: 'ヅ', romaji: 'zu (du)' }, { kana: 'デ', romaji: 'de' }, { kana: 'ド', romaji: 'do' }
+            ]},
+            { rowLabel: 'วรรค บะ (เสียงขุ่น)', cells: [
+                { kana: 'バ', romaji: 'ba' }, { kana: 'ビ', romaji: 'bi' }, { kana: 'ブ', romaji: 'bu' }, { kana: 'ベ', romaji: 'be' }, { kana: 'ボ', romaji: 'bo' }
+            ]},
+            { rowLabel: 'วรรค ปะ (กึ่งขุ่น)', cells: [
+                { kana: 'パ', romaji: 'pa' }, { kana: 'ピ', romaji: 'pi' }, { kana: 'プ', romaji: 'pu' }, { kana: 'ペ', romaji: 'pe' }, { kana: 'ポ', romaji: 'po' }
+            ]}
+        ];
+
+        // Detailed Character Flashcards Data (71 characters: 46 Seion + 25 Dakuon/Handakuon)
+        const katakanaCharacters = [
+            // Seion (46)
+            { kana: 'ア', romaji: 'a', alt: ['a'], thai: 'อะ', type: 'seion', row: 'วรรค อะ', exKana: 'アイス', exRomaji: 'aisu', exThai: 'ไอศกรีม' },
+            { kana: 'イ', romaji: 'i', alt: ['i'], thai: 'อิ', type: 'seion', row: 'วรรค อะ', exKana: 'インク', exRomaji: 'inku', exThai: 'หมึก' },
+            { kana: 'ウ', romaji: 'u', alt: ['u'], thai: 'อุ', type: 'seion', row: 'วรรค อะ', exKana: 'ウイルス', exRomaji: 'uirusu', exThai: 'ไวรัส' },
+            { kana: 'エ', romaji: 'e', alt: ['e'], thai: 'เอะ', type: 'seion', row: 'วรรค อะ', exKana: 'エアコン', exRomaji: 'eakon', exThai: 'เครื่องปรับอากาศ' },
+            { kana: 'オ', romaji: 'o', alt: ['o'], thai: 'โอะ', type: 'seion', row: 'วรรค อะ', exKana: 'オレンジ', exRomaji: 'orenji', exThai: 'ส้ม' },
+
+            { kana: 'カ', romaji: 'ka', alt: ['ka'], thai: 'คะ', type: 'seion', row: 'วรรค คะ', exKana: 'カメラ', exRomaji: 'kamera', exThai: 'กล้องถ่ายรูป' },
+            { kana: 'キ', romaji: 'ki', alt: ['ki'], thai: 'คิ', type: 'seion', row: 'วรรค คะ', exKana: 'キロ', exRomaji: 'kiro', exThai: 'กิโลกรัม' },
+            { kana: 'ク', romaji: 'ku', alt: ['ku'], thai: 'คุ', type: 'seion', row: 'วรรค คะ', exKana: 'クラス', exRomaji: 'kurasu', exThai: 'ชั้นเรียน' },
+            { kana: 'ケ', romaji: 'ke', alt: ['ke'], thai: 'เคะ', type: 'seion', row: 'วรรค คะ', exKana: 'ケーキ', exRomaji: 'keeki', exThai: 'เค้ก' },
+            { kana: 'コ', romaji: 'ko', alt: ['ko'], thai: 'โคะ', type: 'seion', row: 'วรรค คะ', exKana: 'コーヒー', exRomaji: 'koohii', exThai: 'กาแฟ' },
+
+            { kana: 'サ', romaji: 'sa', alt: ['sa'], thai: 'ซะ', type: 'seion', row: 'วรรค ซะ', exKana: 'サラダ', exRomaji: 'sarada', exThai: 'สลัด' },
+            { kana: 'シ', romaji: 'shi', alt: ['shi', 'si'], thai: 'ชิ', type: 'seion', row: 'วรรค ซะ', exKana: 'シャツ', exRomaji: 'shatsu', exThai: 'เสื้อเชิ้ต' },
+            { kana: 'ス', romaji: 'su', alt: ['su'], thai: 'ซุ', type: 'seion', row: 'วรรค ซะ', exKana: 'スープ', exRomaji: 'suupu', exThai: 'ซุป' },
+            { kana: 'セ', romaji: 'se', alt: ['se'], thai: 'เซะ', type: 'seion', row: 'วรรค ซะ', exKana: 'セーター', exRomaji: 'seetaa', exThai: 'เสื้อสเวตเตอร์' },
+            { kana: 'ソ', romaji: 'so', alt: ['so'], thai: 'โซะ', type: 'seion', row: 'วรรค ซะ', exKana: 'ソファ', exRomaji: 'sofa', exThai: 'โซฟา' },
+
+            { kana: 'タ', romaji: 'ta', alt: ['ta'], thai: 'ทะ', type: 'seion', row: 'วรรค ทะ', exKana: 'タクシー', exRomaji: 'takushii', exThai: 'แท็กซี่' },
+            { kana: 'チ', romaji: 'chi', alt: ['chi', 'ti'], thai: 'ชิ', type: 'seion', row: 'วรรค ทะ', exKana: 'チーズ', exRomaji: 'chiizu', exThai: 'ชีส' },
+            { kana: 'ツ', romaji: 'tsu', alt: ['tsu', 'tu'], thai: 'ซึ', type: 'seion', row: 'วรรค ทะ', exKana: 'ツアー', exRomaji: 'tsuaa', exThai: 'ทัวร์ท่องเที่ยว' },
+            { kana: 'テ', romaji: 'te', alt: ['te'], thai: 'เทะ', type: 'seion', row: 'วรรค ทะ', exKana: 'テニス', exRomaji: 'tenisu', exThai: 'เทนนิส' },
+            { kana: 'ト', romaji: 'to', alt: ['to'], thai: 'โทะ', type: 'seion', row: 'วรรค ทะ', exKana: 'トマト', exRomaji: 'tomato', exThai: 'มะเขือเทศ' },
+
+            { kana: 'ナ', romaji: 'na', alt: ['na'], thai: 'นะ', type: 'seion', row: 'วรรค นะ', exKana: 'ナイフ', exRomaji: 'naifu', exThai: 'มีด' },
+            { kana: 'ニ', romaji: 'ni', alt: ['ni'], thai: 'นิ', type: 'seion', row: 'วรรค นะ', exKana: 'ニュース', exRomaji: 'nyuusu', exThai: 'ข่าว' },
+            { kana: 'ヌ', romaji: 'nu', alt: ['nu'], thai: 'นุ', type: 'seion', row: 'วรรค นะ', exKana: 'ヌードル', exRomaji: 'nuudoru', exThai: 'บะหมี่ / ก๋วยเตี๋ยว' },
+            { kana: 'ネ', romaji: 'ne', alt: ['ne'], thai: 'เนะ', type: 'seion', row: 'วรรค นะ', exKana: 'ネクタイ', exRomaji: 'nekutai', exThai: 'เนกไท' },
+            { kana: 'ノ', romaji: 'no', alt: ['no'], thai: 'โนะ', type: 'seion', row: 'วรรค นะ', exKana: 'ノート', exRomaji: 'nooto', exThai: 'สมุดโน้ต' },
+
+            { kana: 'ハ', romaji: 'ha', alt: ['ha'], thai: 'ฮะ', type: 'seion', row: 'วรรค ฮะ', exKana: 'ハンバーガー', exRomaji: 'hanbaagaa', exThai: 'แฮมเบอร์เกอร์' },
+            { kana: 'ヒ', romaji: 'hi', alt: ['hi'], thai: 'ฮิ', type: 'seion', row: 'วรรค ฮะ', exKana: 'ヒント', exRomaji: 'hinto', exThai: 'คำใบ้' },
+            { kana: 'フ', romaji: 'fu', alt: ['fu', 'hu'], thai: 'ฟุ', type: 'seion', row: 'วรรค ฮะ', exKana: 'フルーツ', exRomaji: 'furuutsu', exThai: 'ผลไม้' },
+            { kana: 'ヘ', romaji: 'he', alt: ['he'], thai: 'เฮะ', type: 'seion', row: 'วรรค ฮะ', exKana: 'ヘルメット', exRomaji: 'herumetto', exThai: 'หมวกกันน็อก' },
+            { kana: 'ホ', romaji: 'ho', alt: ['ho'], thai: 'โฮะ', type: 'seion', row: 'วรรค ฮะ', exKana: 'ホテル', exRomaji: 'hoteru', exThai: 'โรงแรม' },
+
+            { kana: 'マ', romaji: 'ma', alt: ['ma'], thai: 'มะ', type: 'seion', row: 'วรรค มะ', exKana: 'マスク', exRomaji: 'masuku', exThai: 'หน้ากากอนามัย' },
+            { kana: 'ミ', romaji: 'mi', alt: ['mi'], thai: 'มิ', type: 'seion', row: 'วรรค มะ', exKana: 'ミルク', exRomaji: 'miruku', exThai: 'นม' },
+            { kana: 'ム', romaji: 'mu', alt: ['mu'], thai: 'มุ', type: 'seion', row: 'วรรค มะ', exKana: 'ムード', exRomaji: 'muudo', exThai: 'บรรยากาศ' },
+            { kana: 'メ', romaji: 'me', alt: ['me'], thai: 'เมะ', type: 'seion', row: 'วรรค มะ', exKana: 'メニュー', exRomaji: 'menyuu', exThai: 'เมนูอาหาร' },
+            { kana: 'モ', romaji: 'mo', alt: ['mo'], thai: 'โมะ', type: 'seion', row: 'วรรค มะ', exKana: 'モニター', exRomaji: 'monitaa', exThai: 'หน้าจอมอนิเตอร์' },
+
+            { kana: 'ヤ', romaji: 'ya', alt: ['ya'], thai: 'ยะ', type: 'seion', row: 'วรรค ยะ', exKana: 'ヤング', exRomaji: 'yangu', exThai: 'วัยรุ่น' },
+            { kana: 'ユ', romaji: 'yu', alt: ['yu'], thai: 'ยุ', type: 'seion', row: 'วรรค ยะ', exKana: 'ユニフォーム', exRomaji: 'yunifoomu', exThai: 'ชุดเครื่องแบบ' },
+            { kana: 'ヨ', romaji: 'yo', alt: ['yo'], thai: 'โยะ', type: 'seion', row: 'วรรค ยะ', exKana: 'ヨーグルト', exRomaji: 'yooguruto', exThai: 'โยเกิร์ต' },
+
+            { kana: 'ラ', romaji: 'ra', alt: ['ra'], thai: 'ระ', type: 'seion', row: 'วรรค ระ', exKana: 'ラーメン', exRomaji: 'raamen', exThai: 'ราเมน' },
+            { kana: 'リ', romaji: 'ri', alt: ['ri'], thai: 'ริ', type: 'seion', row: 'วรรค ระ', exKana: 'リモコン', exRomaji: 'rimokon', exThai: 'รีโมตคอนโทรล' },
+            { kana: 'ル', romaji: 'ru', alt: ['ru'], thai: 'รุ', type: 'seion', row: 'วรรค ระ', exKana: 'ルール', exRomaji: 'ruuru', exThai: 'กฎกติกา' },
+            { kana: 'レ', romaji: 're', alt: ['re'], thai: 'เระ', type: 'seion', row: 'วรรค ระ', exKana: 'レモン', exRomaji: 'remon', exThai: 'เลมอน' },
+            { kana: 'ロ', romaji: 'ro', alt: ['ro'], thai: 'โระ', type: 'seion', row: 'วรรค ระ', exKana: 'ロボット', exRomaji: 'robotto', exThai: 'หุ่นยนต์' },
+
+            { kana: 'ワ', romaji: 'wa', alt: ['wa'], thai: 'วะ', type: 'seion', row: 'วรรค วะ', exKana: 'ワイン', exRomaji: 'wain', exThai: 'ไวน์' },
+            { kana: 'ヲ', romaji: 'wo', alt: ['wo', 'o'], thai: 'โวะ', type: 'seion', row: 'วรรค วะ', exKana: 'ヲタク', exRomaji: 'wotaku', exThai: 'โอตาคุ' },
+            { kana: 'ン', romaji: 'n', alt: ['n', 'nn'], thai: 'อึน / อัง', type: 'seion', row: 'วรรค อึน', exKana: 'パン', exRomaji: 'pan', exThai: 'ขนมปัง' },
+
+            // Dakuon & Handakuon (25)
+            { kana: 'ガ', romaji: 'ga', alt: ['ga'], thai: 'กะ (กึ่ง ก-ง)', type: 'dakuon', row: 'วรรค กะ (เสียงขุ่น)', exKana: 'ガラス', exRomaji: 'garasu', exThai: 'กระจก / แก้ว' },
+            { kana: 'ギ', romaji: 'gi', alt: ['gi'], thai: 'กิ', type: 'dakuon', row: 'วรรค กะ (เสียงขุ่น)', exKana: 'ギター', exRomaji: 'gitaa', exThai: 'กีตาร์' },
+            { kana: 'グ', romaji: 'gu', alt: ['gu'], thai: 'กุ', type: 'dakuon', row: 'วรรค กะ (เสียงขุ่น)', exKana: 'グラス', exRomaji: 'gurasu', exThai: 'แก้วน้ำ' },
+            { kana: 'ゲ', romaji: 'ge', alt: ['ge'], thai: 'เกะ', type: 'dakuon', row: 'วรรค กะ (เสียงขุ่น)', exKana: 'ゲーム', exRomaji: 'geemu', exThai: 'เกม' },
+            { kana: 'ゴ', romaji: 'go', alt: ['go'], thai: 'โกะ', type: 'dakuon', row: 'วรรค กะ (เสียงขุ่น)', exKana: 'ゴルフ', exRomaji: 'gorufu', exThai: 'กอล์ฟ' },
+
+            { kana: 'ザ', romaji: 'za', alt: ['za'], thai: 'ซะ (เสียงสั่น)', type: 'dakuon', row: 'วรรค ซะ (เสียงขุ่น)', exKana: 'ピザ', exRomaji: 'piza', exThai: 'พิซซ่า' },
+            { kana: 'ジ', romaji: 'ji', alt: ['ji', 'zi'], thai: 'จิ', type: 'dakuon', row: 'วรรค ซะ (เสียงขุ่น)', exKana: 'ジュース', exRomaji: 'juusu', exThai: 'น้ำผลไม้' },
+            { kana: 'ズ', romaji: 'zu', alt: ['zu'], thai: 'ซึ (เสียงสั่น)', type: 'dakuon', row: 'วรรค ซะ (เสียงขุ่น)', exKana: 'ズボン', exRomaji: 'zubon', exThai: 'กางเกง' },
+            { kana: 'ゼ', romaji: 'ze', alt: ['ze'], thai: 'เซะ (เสียงสั่น)', type: 'dakuon', row: 'วรรค ซะ (เสียงขุ่น)', exKana: 'ゼロ', exRomaji: 'zero', exThai: 'ศูนย์ (0)' },
+            { kana: 'ゾ', romaji: 'zo', alt: ['zo'], thai: 'โซะ (เสียงสั่น)', type: 'dakuon', row: 'วรรค ซะ (เสียงขุ่น)', exKana: 'ゾーン', exRomaji: 'zoon', exThai: 'โซน / เขต' },
+
+            { kana: 'ダ', romaji: 'da', alt: ['da'], thai: 'ดะ', type: 'dakuon', row: 'วรรค ดะ (เสียงขุ่น)', exKana: 'ダンス', exRomaji: 'dansu', exThai: 'การเต้นรำ' },
+            { kana: 'ヂ', romaji: 'ji', alt: ['ji', 'di'], thai: 'จิ', type: 'dakuon', row: 'วรรค ดะ (เสียงขุ่น)', exKana: 'ハナヂ', exRomaji: 'hanaji', exThai: 'เลือดกำเดา' },
+            { kana: 'ヅ', romaji: 'zu', alt: ['zu', 'du'], thai: 'ซึ', type: 'dakuon', row: 'วรรค ดะ (เสียงขุ่น)', exKana: 'ミカヅキ', exRomaji: 'mikazuki', exThai: 'พระจันทร์เสี้ยว' },
+            { kana: 'デ', romaji: 'de', alt: ['de'], thai: 'เดะ', type: 'dakuon', row: 'วรรค ดะ (เสียงขุ่น)', exKana: 'デザート', exRomaji: 'dezaato', exThai: 'ของหวาน' },
+            { kana: 'ド', romaji: 'do', alt: ['do'], thai: 'โดะ', type: 'dakuon', row: 'วรรค ดะ (เสียงขุ่น)', exKana: 'ドア', exRomaji: 'doa', exThai: 'ประตู' },
+
+            { kana: 'バ', romaji: 'ba', alt: ['ba'], thai: 'บะ', type: 'dakuon', row: 'วรรค บะ (เสียงขุ่น)', exKana: 'バス', exRomaji: 'basu', exThai: 'รถบัส / รถเมล์' },
+            { kana: 'ビ', romaji: 'bi', alt: ['bi'], thai: 'บิ', type: 'dakuon', row: 'วรรค บะ (เสียงขุ่น)', exKana: 'ビール', exRomaji: 'biiru', exThai: 'เบียร์' },
+            { kana: 'ブ', romaji: 'bu', alt: ['bu'], thai: 'บุ', type: 'dakuon', row: 'วรรค บะ (เสียงขุ่น)', exKana: 'ブラシ', exRomaji: 'burashi', exThai: 'แปรง' },
+            { kana: 'ベ', romaji: 'be', alt: ['be'], thai: 'เบะ', type: 'dakuon', row: 'วรรค บะ (เสียงขุ่น)', exKana: 'ベッド', exRomaji: 'beddo', exThai: 'เตียงนอน' },
+            { kana: 'ボ', romaji: 'bo', alt: ['bo'], thai: 'โบะ', type: 'dakuon', row: 'วรรค บะ (เสียงขุ่น)', exKana: 'ボタン', exRomaji: 'botan', exThai: 'ปุ่ม / กระดุม' },
+
+            { kana: 'パ', romaji: 'pa', alt: ['pa'], thai: 'ปะ', type: 'dakuon', row: 'วรรค ปะ (กึ่งขุ่น)', exKana: 'パン', exRomaji: 'pan', exThai: 'ขนมปัง' },
+            { kana: 'ピ', romaji: 'pi', alt: ['pi'], thai: 'ปิ', type: 'dakuon', row: 'วรรค ปะ (กึ่งขุ่น)', exKana: 'ピアノ', exRomaji: 'piano', exThai: 'เปียโน' },
+            { kana: 'プ', romaji: 'pu', alt: ['pu'], thai: 'ปุ', type: 'dakuon', row: 'วรรค ปะ (กึ่งขุ่น)', exKana: 'アプリ', exRomaji: 'apuri', exThai: 'แอปพลิเคชัน' },
+            { kana: 'ペ', romaji: 'pe', alt: ['pe'], thai: 'เปะ', type: 'dakuon', row: 'วรรค ปะ (กึ่งขุ่น)', exKana: 'ペン', exRomaji: 'pen', exThai: 'ปากกา' },
+            { kana: 'ポ', romaji: 'po', alt: ['po'], thai: 'โปะ', type: 'dakuon', row: 'วรรค ปะ (กึ่งขุ่น)', exKana: 'ポスト', exRomaji: 'posuto', exThai: 'ตู้ไปรษณีย์' }
+        ];
+
+        /* =====================================================================
+           2. DATA REPOSITORY: ALL 25 VOCABULARY WORDS FROM USER'S PHOTO + CUSTOM SVGs
+           ===================================================================== */
+        const photoVocabulary = [
+            {
+                id: 1, kana: 'アイス', romaji: 'aisu', alt: ['aisu', 'ice'], thai: 'ไอศกรีม',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><polygon points="35,50 65,50 50,92" fill="#E6A15C"/><path d="M35,50 L65,50 L50,92 Z" fill="none" stroke="#B87333" stroke-width="2"/><circle cx="50" cy="40" r="19" fill="#FF8DA1"/><circle cx="42" cy="35" r="4" fill="#FFC2CD"/><circle cx="50" cy="21" r="5" fill="#D92638"/></svg>`
+            },
+            {
+                id: 2, kana: 'ケーキ', romaji: 'keeki', alt: ['keeki', 'keki', 'cake'], thai: 'เค้ก',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M20,55 L80,55 L80,82 L20,82 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2"/><path d="M20,55 L80,55 L75,40 L25,40 Z" fill="#FFFBEB"/><rect x="20" y="66" width="60" height="5" fill="#F43F5E"/><circle cx="50" cy="33" r="8" fill="#E11D48"/><path d="M50,25 Q54,18 58,20" fill="none" stroke="#15803D" stroke-width="2.5"/></svg>`
+            },
+            {
+                id: 3, kana: 'テニス', romaji: 'tenisu', alt: ['tenisu', 'tennis'], thai: 'เทนนิส',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><ellipse cx="44" cy="42" rx="22" ry="28" transform="rotate(-35 44 42)" fill="#E0F2FE" stroke="#0284C7" stroke-width="4"/><line x1="60" y1="62" x2="82" y2="88" stroke="#1E3A5F" stroke-width="6" stroke-linecap="round"/><circle cx="74" cy="30" r="11" fill="#A3E635" stroke="#65A30D" stroke-width="2"/></svg>`
+            },
+            {
+                id: 4, kana: 'ノート', romaji: 'nooto', alt: ['nooto', 'noto', 'note'], thai: 'สมุดโน้ต',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="26" y="16" width="52" height="68" rx="6" fill="#3B82F6" stroke="#1D4ED8" stroke-width="2.5"/><rect x="38" y="28" width="28" height="14" rx="2" fill="#FFFFFF"/><line x1="22" y1="26" x2="30" y2="26" stroke="#334155" stroke-width="3" stroke-linecap="round"/><line x1="22" y1="42" x2="30" y2="42" stroke="#334155" stroke-width="3" stroke-linecap="round"/><line x1="22" y1="58" x2="30" y2="58" stroke="#334155" stroke-width="3" stroke-linecap="round"/><line x1="22" y1="74" x2="30" y2="74" stroke="#334155" stroke-width="3" stroke-linecap="round"/></svg>`
+            },
+            {
+                id: 5, kana: 'テスト', romaji: 'tesuto', alt: ['tesuto', 'test'], thai: 'การสอบ / แบบทดสอบ',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="24" y="14" width="52" height="72" rx="4" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5"/><text x="33" y="36" font-family="sans-serif" font-weight="900" font-size="16" fill="#E04F33">A+</text><line x1="33" y1="48" x2="67" y2="48" stroke="#CBD5E1" stroke-width="3"/><line x1="33" y1="58" x2="67" y2="58" stroke="#CBD5E1" stroke-width="3"/><path d="M52,68 L58,74 L70,62" fill="none" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+            },
+            {
+                id: 6, kana: 'タワー', romaji: 'tawaa', alt: ['tawaa', 'tawa', 'tower'], thai: 'หอคอย',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><polygon points="50,10 30,88 70,88" fill="none" stroke="#E04F33" stroke-width="4" stroke-linejoin="round"/><line x1="50" y1="4" x2="50" y2="14" stroke="#E04F33" stroke-width="3"/><rect x="36" y="46" width="28" height="7" fill="#FFFFFF" stroke="#E04F33" stroke-width="2.5"/><rect x="31" y="68" width="38" height="7" fill="#FFFFFF" stroke="#E04F33" stroke-width="2.5"/><path d="M40,88 Q50,76 60,88" fill="none" stroke="#E04F33" stroke-width="3"/></svg>`
+            },
+            {
+                id: 7, kana: 'ミルク', romaji: 'miruku', alt: ['miruku', 'milk'], thai: 'นม',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><polygon points="32,32 50,16 68,32" fill="#93C5FD" stroke="#2563EB" stroke-width="2.5"/><rect x="32" y="32" width="36" height="54" rx="3" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/><rect x="32" y="50" width="36" height="22" fill="#3B82F6"/><text x="50" y="65" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="11" fill="#FFFFFF">MILK</text></svg>`
+            },
+            {
+                id: 8, kana: 'カラオケ', romaji: 'karaoke', alt: ['karaoke'], thai: 'คาราโอเกะ',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><g transform="rotate(35 50 50)"><rect x="44" y="42" width="12" height="44" rx="4" fill="#1E293B"/><circle cx="50" cy="30" r="15" fill="#94A3B8" stroke="#475569" stroke-width="2.5"/><line x1="35" y1="30" x2="65" y2="30" stroke="#334155" stroke-width="2.5"/></g><path d="M72,22 L72,36 A4,4 0 1,1 68,32" fill="none" stroke="#E04F33" stroke-width="2.5"/></svg>`
+            },
+            {
+                id: 9, kana: 'タクシー', romaji: 'takushii', alt: ['takushii', 'takushi', 'taxi'], thai: 'แท็กซี่',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="42" y="26" width="16" height="7" rx="2" fill="#FBBF24" stroke="#B45309" stroke-width="1.5"/><path d="M24,48 L32,33 L68,33 L76,48 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/><rect x="16" y="48" width="68" height="22" rx="6" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/><circle cx="30" cy="72" r="8" fill="#1E293B"/><circle cx="70" cy="72" r="8" fill="#1E293B"/><rect x="20" y="56" width="60" height="4" fill="#1E293B"/></svg>`
+            },
+            {
+                id: 10, kana: 'コーヒー', romaji: 'koohii', alt: ['koohii', 'kohii', 'kohi', 'coffee'], thai: 'กาแฟ',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M26,42 L66,42 L62,74 C61,80 55,82 46,82 C37,82 31,80 30,74 Z" fill="#FFFFFF" stroke="#78350F" stroke-width="3"/><path d="M66,48 C76,48 76,66 64,66" fill="none" stroke="#78350F" stroke-width="3"/><ellipse cx="46" cy="42" rx="18" ry="4" fill="#78350F"/><path d="M38,30 Q35,22 40,16 M52,30 Q49,22 54,16" fill="none" stroke="#9CA3AF" stroke-width="2.5" stroke-linecap="round"/></svg>`
+            },
+            {
+                id: 11, kana: 'ドア', romaji: 'doa', alt: ['doa', 'door'], thai: 'ประตู',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="28" y="14" width="44" height="72" rx="2" fill="#B45309" stroke="#78350F" stroke-width="3"/><rect x="35" y="22" width="30" height="24" fill="#D97706" stroke="#78350F" stroke-width="1.5"/><rect x="35" y="54" width="30" height="24" fill="#D97706" stroke="#78350F" stroke-width="1.5"/><circle cx="64" cy="50" r="3.5" fill="#FDE047"/></svg>`
+            },
+            {
+                id: 12, kana: 'ペン', romaji: 'pen', alt: ['pen'], thai: 'ปากกา',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><g transform="rotate(45 50 50)"><rect x="44" y="18" width="12" height="54" rx="2" fill="#1E3A5F"/><polygon points="44,72 56,72 50,86" fill="#CBD5E1"/><circle cx="50" cy="86" r="1.5" fill="#0F172A"/><line x1="58" y1="22" x2="58" y2="42" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/></g></svg>`
+            },
+            {
+                id: 13, kana: 'パン', romaji: 'pan', alt: ['pan', 'bread'], thai: 'ขนมปัง',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M24,42 C18,32 28,20 50,20 C72,20 82,32 76,42 L74,78 C74,82 70,84 66,84 L34,84 C30,84 26,82 26,78 Z" fill="#FDE68A" stroke="#B45309" stroke-width="3.5"/><path d="M24,42 C18,32 28,20 50,20 C72,20 82,32 76,42" fill="none" stroke="#92400E" stroke-width="4"/></svg>`
+            },
+            {
+                id: 14, kana: 'バス', romaji: 'basu', alt: ['basu', 'bus'], thai: 'รถบัส / รถเมล์',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="16" y="28" width="68" height="42" rx="8" fill="#EF4444" stroke="#991B1B" stroke-width="2.5"/><rect x="22" y="35" width="16" height="14" rx="2" fill="#E0F2FE"/><rect x="42" y="35" width="16" height="14" rx="2" fill="#E0F2FE"/><rect x="62" y="35" width="16" height="14" rx="2" fill="#E0F2FE"/><circle cx="30" cy="72" r="8" fill="#1E293B"/><circle cx="70" cy="72" r="8" fill="#1E293B"/></svg>`
+            },
+            {
+                id: 15, kana: 'タイ', romaji: 'tai', alt: ['tai', 'thai', 'thailand'], thai: 'ประเทศไทย',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="16" y="24" width="68" height="52" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><rect x="16" y="24" width="68" height="9" fill="#EF4444"/><rect x="16" y="67" width="68" height="9" fill="#EF4444"/><rect x="16" y="41" width="68" height="18" fill="#1E3A8A"/></svg>`
+            },
+            {
+                id: 16, kana: 'ゲーム', romaji: 'geemu', alt: ['geemu', 'gemu', 'game'], thai: 'เกม',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="18" y="34" width="64" height="34" rx="16" fill="#334155" stroke="#0F172A" stroke-width="2.5"/><path d="M32,45 V57 M26,51 H38" stroke="#F8FAFC" stroke-width="3.5" stroke-linecap="round"/><circle cx="66" cy="47" r="3.5" fill="#EF4444"/><circle cx="73" cy="54" r="3.5" fill="#3B82F6"/></svg>`
+            },
+            {
+                id: 17, kana: 'ドラマ', romaji: 'dorama', alt: ['dorama', 'drama'], thai: 'ละคร / ซีรีส์',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="20" y="34" width="60" height="44" rx="4" fill="#1E293B"/><path d="M20,34 L80,22 L82,30 L22,42 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2"/><line x1="34" y1="31" x2="38" y2="38" stroke="#1E293B" stroke-width="3"/><line x1="52" y1="27" x2="56" y2="34" stroke="#1E293B" stroke-width="3"/><line x1="70" y1="24" x2="74" y2="31" stroke="#1E293B" stroke-width="3"/><polygon points="45,48 45,64 59,56" fill="#FACC15"/></svg>`
+            },
+            {
+                id: 18, kana: 'アプリ', romaji: 'apuri', alt: ['apuri', 'app'], thai: 'แอปพลิเคชัน',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="30" y="14" width="40" height="72" rx="8" fill="#1E293B"/><rect x="34" y="22" width="32" height="54" rx="2" fill="#F8FAFC"/><rect x="38" y="28" width="10" height="10" rx="2.5" fill="#EF4444"/><rect x="52" y="28" width="10" height="10" rx="2.5" fill="#3B82F6"/><rect x="38" y="42" width="10" height="10" rx="2.5" fill="#10B981"/><rect x="52" y="42" width="10" height="10" rx="2.5" fill="#F59E0B"/></svg>`
+            },
+            {
+                id: 19, kana: 'コンビニ', romaji: 'konbini', alt: ['konbini', 'combini'], thai: 'ร้านสะดวกซื้อ',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="18" y="34" width="64" height="48" rx="3" fill="#FFFFFF" stroke="#475569" stroke-width="2.5"/><rect x="18" y="24" width="64" height="12" rx="2" fill="#16A34A"/><rect x="18" y="30" width="64" height="4" fill="#F97316"/><rect x="42" y="54" width="16" height="28" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/><text x="50" y="31" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="7" fill="#FFFFFF">24H OPEN</text></svg>`
+            },
+            {
+                id: 20, kana: 'デザート', romaji: 'dezaato', alt: ['dezaato', 'dezato', 'dessert'], thai: 'ของหวาน',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M32,48 L68,48 L62,78 C61,82 56,84 50,84 C44,84 39,82 38,78 Z" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/><path d="M30,48 C30,34 40,30 50,30 C60,30 70,34 70,48 Z" fill="#FBCFE8"/><circle cx="50" cy="24" r="6" fill="#E11D48"/></svg>`
+            },
+            {
+                id: 21, kana: 'ラーメン', romaji: 'raamen', alt: ['raamen', 'ramen'], thai: 'ราเมน',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M22,48 C22,72 34,82 50,82 C66,82 78,72 78,48 Z" fill="#E04F33" stroke="#991B1B" stroke-width="2.5"/><line x1="26" y1="30" x2="78" y2="24" stroke="#78350F" stroke-width="3" stroke-linecap="round"/><line x1="26" y1="36" x2="78" y2="32" stroke="#78350F" stroke-width="3" stroke-linecap="round"/><path d="M36,34 V48 M44,33 V48 M52,32 V48" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/></svg>`
+            },
+            {
+                id: 22, kana: 'カレー', romaji: 'karee', alt: ['karee', 'kare', 'curry'], thai: 'แกงกะหรี่',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><ellipse cx="50" cy="56" rx="34" ry="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.5"/><path d="M22,56 C22,44 38,40 52,44 L50,68 C34,70 22,64 22,56 Z" fill="#B45309"/><path d="M50,44 C64,40 78,46 78,56 C78,64 64,70 50,68 Z" fill="#F8FAFC"/></svg>`
+            },
+            {
+                id: 23, kana: 'パスポート', romaji: 'pasupooto', alt: ['pasupooto', 'pasupoto', 'passport'], thai: 'หนังสือเดินทาง',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="28" y="16" width="44" height="68" rx="5" fill="#991B1B" stroke="#7F1D1D" stroke-width="2.5"/><circle cx="50" cy="46" r="11" fill="none" stroke="#FACC15" stroke-width="2"/><ellipse cx="50" cy="46" rx="5" ry="11" fill="none" stroke="#FACC15" stroke-width="1.5"/><line x1="39" y1="46" x2="61" y2="46" stroke="#FACC15" stroke-width="1.5"/><line x1="38" y1="68" x2="62" y2="68" stroke="#FACC15" stroke-width="2.5" stroke-linecap="round"/></svg>`
+            },
+            {
+                id: 24, kana: 'メニュー', romaji: 'menyuu', alt: ['menyuu', 'menyu', 'menu'], thai: 'เมนูอาหาร',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M20,24 L50,28 L50,78 L20,74 Z" fill="#FFFBEB" stroke="#B45309" stroke-width="2.5"/><path d="M80,24 L50,28 L50,78 L80,74 Z" fill="#FEF3C7" stroke="#B45309" stroke-width="2.5"/><line x1="27" y1="40" x2="43" y2="42" stroke="#D97706" stroke-width="2.5"/><line x1="27" y1="50" x2="43" y2="52" stroke="#D97706" stroke-width="2.5"/><line x1="57" y1="42" x2="73" y2="40" stroke="#D97706" stroke-width="2.5"/><line x1="57" y1="52" x2="73" y2="50" stroke="#D97706" stroke-width="2.5"/></svg>`
+            },
+            {
+                id: 25, kana: 'チョコレート', romaji: 'chokoreeto', alt: ['chokoreeto', 'chokoreto', 'chocolate'], thai: 'ช็อกโกแลต',
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="28" y="18" width="44" height="64" rx="4" fill="#5C2D16" stroke="#3E1E0E" stroke-width="2.5"/><line x1="50" y1="18" x2="50" y2="54" stroke="#7C3F20" stroke-width="2"/><line x1="28" y1="34" x2="72" y2="34" stroke="#7C3F20" stroke-width="2"/><path d="M26,48 L74,42 L74,84 L26,84 Z" fill="#E04F33"/><path d="M26,48 L74,42 L74,48 L26,54 Z" fill="#E2E8F0"/></svg>`
+            }
+        ];
+
+        /* =====================================================================
+           3. APPLICATION STATE & WEB SPEECH API AUDIO ENGINE
+           ===================================================================== */
+        let currentSection = 'chart';
+        let currentChartTab = 'seion';
+
+        // Character Flashcard State
+        let charDeck = [...katakanaCharacters];
+        let charIndex = 0;
+        let isCharFlipped = false;
+
+        // Vocabulary Flashcard State
+        let vocabDeck = [...photoVocabulary];
+        let vocabIndex = 0;
+        let isVocabFlipped = false;
+        let masteredVocabIds = new Set();
+
+        // Quiz State
+        let quizMode = 'mixed'; // 'mixed' | 'char' | 'vocab'
+        let quizFormat = 'choice'; // 'choice' (4-choice Romaji) | 'typing' (text input)
+        let currentQuizItem = null;
+        let currentQuizChoices = [];
+        let quizCorrectCount = 0;
+        let quizTotalCount = 0;
+        let quizStreakCount = 0;
+        let isQuizAnswered = false;
+
+        // Japanese Speech Synthesis Helper
+        function speakJapanese(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ja-JP';
+            utterance.rate = 0.9; // Slightly clear pace for learners
+            
+            // Visual pulse on audio buttons
+            document.querySelectorAll('.audio-btn').forEach(btn => {
+                btn.classList.remove('speaking');
+                void btn.offsetWidth;
+                btn.classList.add('speaking');
+            });
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        /* =====================================================================
+           4. NAVIGATION DRAWER LOGIC (HAMBURGER MENU)
+           ===================================================================== */
+        const menuToggleBtn = document.getElementById('menu-toggle-btn');
+        const menuCloseBtn = document.getElementById('menu-close-btn');
+        const sidebarDrawer = document.getElementById('sidebar-drawer');
+        const drawerBackdrop = document.getElementById('drawer-backdrop');
+
+        function openDrawer() {
+            drawerBackdrop.classList.remove('hidden');
+            setTimeout(() => {
+                drawerBackdrop.classList.remove('opacity-0');
+                sidebarDrawer.classList.remove('-translate-x-full');
+            }, 10);
+        }
+
+        function closeDrawer() {
+            drawerBackdrop.classList.add('opacity-0');
+            sidebarDrawer.classList.add('-translate-x-full');
+            setTimeout(() => {
+                drawerBackdrop.classList.add('hidden');
+            }, 300);
+        }
+
+        menuToggleBtn.addEventListener('click', openDrawer);
+        menuCloseBtn.addEventListener('click', closeDrawer);
+        drawerBackdrop.addEventListener('click', closeDrawer);
+
+        const sectionTitles = {
+            'chart': '1. ตารางตัวอักษร Katakana',
+            'char-cards': '2. แฟลชการ์ดตัวอักษร',
+            'vocab-cards': '3. แฟลชการ์ดจำคำศัพท์ (25 คำ)',
+            'quiz': '4. ควิซทบทวน Katakana'
+        };
+
+        function switchSection(sectionId) {
+            currentSection = sectionId;
+            document.getElementById('header-subtitle').textContent = sectionTitles[sectionId];
+
+            // Hide all sections, show selected
+            ['chart', 'char-cards', 'vocab-cards', 'quiz'].forEach(id => {
+                const el = document.getElementById(`section-${id}`);
+                if (id === sectionId) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            // Update active styling in drawer with explicit high-contrast text classes
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                const badge = btn.querySelector('.nav-badge') || btn.querySelector('span');
+                const titleEl = btn.querySelector('.nav-title') || btn.querySelector('div div:first-child');
+                const subEl = btn.querySelector('.nav-sub') || btn.querySelector('div div:last-child');
+
+                if (btn.dataset.nav === sectionId) {
+                    btn.className = 'nav-item w-full text-left p-3.5 rounded-2xl flex items-start gap-3.5 transition-all duration-200 bg-indigoJP text-white shadow-md';
+                    if (badge) badge.className = 'nav-badge w-8 h-8 rounded-xl bg-white/20 text-white flex items-center justify-center font-bold text-sm shrink-0 mt-0.5';
+                    if (titleEl) titleEl.className = 'nav-title font-bold text-sm sm:text-base text-white leading-snug';
+                    if (subEl) subEl.className = 'nav-sub text-xs text-blue-100 mt-0.5 leading-snug';
+                } else {
+                    btn.className = 'nav-item w-full text-left p-3.5 rounded-2xl flex items-start gap-3.5 transition-all duration-200 hover:bg-washiDark text-ink';
+                    if (badge) badge.className = 'nav-badge w-8 h-8 rounded-xl bg-indigoJP/10 text-indigoJP flex items-center justify-center font-bold text-sm shrink-0 mt-0.5';
+                    if (titleEl) titleEl.className = 'nav-title font-bold text-sm sm:text-base text-ink leading-snug';
+                    if (subEl) subEl.className = 'nav-sub text-xs text-mutedInk mt-0.5 leading-snug';
+                }
+            });
+
+            closeDrawer();
+
+            // Initialize quiz if switching to quiz for the first time
+            if (sectionId === 'quiz' && !currentQuizItem) {
+                nextQuizQuestion();
+            }
+        }
+
+        /* =====================================================================
+           5. SECTION 1 LOGIC: KATAKANA CHART (ONLY KATAKANA + ROMAJI)
+           ===================================================================== */
+        function setChartTab(tab) {
+            currentChartTab = tab;
+            const seionBtn = document.getElementById('chart-tab-seion');
+            const dakuonBtn = document.getElementById('chart-tab-dakuon');
+
+            if (tab === 'seion') {
+                seionBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-indigoJP text-white shadow-xs transition-all';
+                dakuonBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold text-mutedInk hover:text-indigoJP transition-all';
+            } else {
+                dakuonBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-vermilion text-white shadow-xs transition-all';
+                seionBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold text-mutedInk hover:text-indigoJP transition-all';
+            }
+            renderChart();
+        }
+
+        function renderChart() {
+            const container = document.getElementById('chart-container');
+            const rows = currentChartTab === 'seion' ? seionTableData : dakuonTableData;
+            const accentText = currentChartTab === 'seion' ? 'text-indigoJP' : 'text-vermilion';
+
+            let html = `
+                <table class="w-full border-collapse">
+                    <thead>
+                        <tr>
+                            <th class="p-2 text-left text-xs font-bold text-mutedInk w-28 sm:w-36 border-b border-stone-200">วรรค / สระ</th>
+                            <th class="p-2 text-center font-romaji font-extrabold text-sm sm:text-base text-vermilion border-b border-stone-200">a</th>
+                            <th class="p-2 text-center font-romaji font-extrabold text-sm sm:text-base text-vermilion border-b border-stone-200">i</th>
+                            <th class="p-2 text-center font-romaji font-extrabold text-sm sm:text-base text-vermilion border-b border-stone-200">u</th>
+                            <th class="p-2 text-center font-romaji font-extrabold text-sm sm:text-base text-vermilion border-b border-stone-200">e</th>
+                            <th class="p-2 text-center font-romaji font-extrabold text-sm sm:text-base text-vermilion border-b border-stone-200">o</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-100">
+            `;
+
+            rows.forEach(row => {
+                html += `<tr>`;
+                // Row label
+                html += `<td class="py-2.5 px-2 text-xs sm:text-sm font-bold text-mutedInk whitespace-nowrap">${row.rowLabel}</td>`;
+                
+                // 5 Vowel Columns (a, i, u, e, o)
+                row.cells.forEach(cell => {
+                    if (cell === null) {
+                        // Empty slot where sound does not exist
+                        html += `<td class="p-1.5 sm:p-2"><div class="h-16 sm:h-20 rounded-2xl bg-washi/60 border border-dashed border-stone-200/70"></div></td>`;
+                    } else {
+                        // ONLY Katakana character + Romaji (No Thai text here)
+                        html += `
+                            <td class="p-1.5 sm:p-2">
+                                <button onclick="speakJapanese('${cell.kana}')" class="w-full h-16 sm:h-20 rounded-2xl bg-washi hover:bg-indigoJP/5 active:scale-95 border border-stone-200/80 hover:border-indigoJP/40 flex flex-col items-center justify-center transition-all group cursor-pointer shadow-2xs">
+                                    <span class="font-jp font-black text-2xl sm:text-3xl ${accentText} group-hover:scale-110 transition-transform leading-tight">${cell.kana}</span>
+                                    <span class="font-romaji font-bold text-xs sm:text-sm text-stone-600 mt-0.5">${cell.romaji}</span>
+                                </button>
+                            </td>
+                        `;
+                    }
+                });
+                html += `</tr>`;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        /* =====================================================================
+           6. SECTION 2 LOGIC: CHARACTER FLASHCARDS
+           ===================================================================== */
+        function renderCharCard() {
+            const item = charDeck[charIndex];
+            if (!item) return;
+
+            // Reset flip state instantly when switching cards
+            isCharFlipped = false;
+            document.getElementById('char-flip-card').classList.remove('rotate-y-180');
+
+            // Update counter
+            document.getElementById('char-card-counter').textContent = `ใบที่ ${charIndex + 1} / ${charDeck.length}`;
+
+            // Front content
+            const typeLabel = item.type === 'seion' ? 'เสียงใส' : 'เสียงขุ่น/กึ่งขุ่น';
+            document.getElementById('char-front-badge').textContent = `${typeLabel} • ${item.row}`;
+            document.getElementById('char-front-kana').textContent = item.kana;
+
+            // Back content
+            document.getElementById('char-back-kana').textContent = item.kana;
+            document.getElementById('char-back-row').textContent = item.row;
+            document.getElementById('char-back-romaji').textContent = item.romaji;
+            document.getElementById('char-back-thai').textContent = item.thai;
+
+            // Example vocab on back
+            document.getElementById('char-ex-jp').textContent = item.exKana;
+            document.getElementById('char-ex-romaji').textContent = item.exRomaji;
+            document.getElementById('char-ex-thai').textContent = item.exThai;
+        }
+
+        function flipCharCard() {
+            isCharFlipped = !isCharFlipped;
+            const cardEl = document.getElementById('char-flip-card');
+            if (isCharFlipped) {
+                cardEl.classList.add('rotate-y-180');
+                speakJapanese(charDeck[charIndex].kana);
+            } else {
+                cardEl.classList.remove('rotate-y-180');
+            }
+        }
+
+        function nextCharCard() {
+            charIndex = (charIndex + 1) % charDeck.length;
+            renderCharCard();
+        }
+
+        function prevCharCard() {
+            charIndex = (charIndex - 1 + charDeck.length) % charDeck.length;
+            renderCharCard();
+        }
+
+        function filterCharDeck() {
+            const val = document.getElementById('char-filter-select').value;
+            if (val === 'all') {
+                charDeck = [...katakanaCharacters];
+            } else {
+                charDeck = katakanaCharacters.filter(c => c.type === val);
+            }
+            charIndex = 0;
+            renderCharCard();
+        }
+
+        function shuffleCharDeck() {
+            for (let i = charDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [charDeck[i], charDeck[j]] = [charDeck[j], charDeck[i]];
+            }
+            charIndex = 0;
+            renderCharCard();
+        }
+
+        function speakCurrentChar() {
+            speakJapanese(charDeck[charIndex].kana);
+        }
+
+        function speakCurrentCharExample() {
+            speakJapanese(charDeck[charIndex].exKana);
+        }
+
+        /* =====================================================================
+           7. SECTION 3 LOGIC: VOCABULARY FLASHCARDS (25 WORDS FROM PHOTO)
+           ===================================================================== */
+        function renderVocabCard() {
+            const item = vocabDeck[vocabIndex];
+            if (!item) return;
+
+            isVocabFlipped = false;
+            document.getElementById('vocab-flip-card').classList.remove('rotate-y-180');
+
+            // Update Progress
+            document.getElementById('vocab-card-counter').textContent = `คำที่ ${vocabIndex + 1} / ${vocabDeck.length}`;
+            document.getElementById('vocab-mastered-count').textContent = `จำได้แล้ว: ${masteredVocabIds.size} / ${photoVocabulary.length}`;
+            const pct = Math.round(((vocabIndex + 1) / vocabDeck.length) * 100);
+            document.getElementById('vocab-progress-bar').style.width = `${pct}%`;
+
+            // Status badge
+            const badge = document.getElementById('vocab-mastered-badge');
+            if (masteredVocabIds.has(item.id)) {
+                badge.textContent = '✅ จำได้แล้ว';
+                badge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-matcha text-xs font-bold';
+            } else {
+                badge.textContent = `คำศัพท์ #${item.id}`;
+                badge.className = 'px-3 py-1 rounded-full bg-washiDark text-mutedInk text-xs font-bold';
+            }
+
+            // Front
+            document.getElementById('vocab-front-illustration').innerHTML = item.svg;
+            document.getElementById('vocab-front-kana').textContent = item.kana;
+
+            // Back
+            document.getElementById('vocab-back-mini-img').innerHTML = item.svg;
+            document.getElementById('vocab-back-kana').textContent = item.kana;
+            document.getElementById('vocab-back-romaji').textContent = item.romaji;
+            document.getElementById('vocab-back-thai').textContent = item.thai;
+        }
+
+        function flipVocabCard() {
+            isVocabFlipped = !isVocabFlipped;
+            const cardEl = document.getElementById('vocab-flip-card');
+            if (isVocabFlipped) {
+                cardEl.classList.add('rotate-y-180');
+                speakJapanese(vocabDeck[vocabIndex].kana);
+            } else {
+                cardEl.classList.remove('rotate-y-180');
+            }
+        }
+
+        function nextVocabCard() {
+            vocabIndex = (vocabIndex + 1) % vocabDeck.length;
+            renderVocabCard();
+        }
+
+        function prevVocabCard() {
+            vocabIndex = (vocabIndex - 1 + vocabDeck.length) % vocabDeck.length;
+            renderVocabCard();
+        }
+
+        function shuffleVocabDeck() {
+            for (let i = vocabDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [vocabDeck[i], vocabDeck[j]] = [vocabDeck[j], vocabDeck[i]];
+            }
+            vocabIndex = 0;
+            renderVocabCard();
+        }
+
+        function markVocabStatus(isMastered) {
+            const item = vocabDeck[vocabIndex];
+            if (isMastered) {
+                masteredVocabIds.add(item.id);
+            } else {
+                masteredVocabIds.delete(item.id);
+            }
+            nextVocabCard();
+        }
+
+        function speakCurrentVocab() {
+            speakJapanese(vocabDeck[vocabIndex].kana);
+        }
+
+        function toggleVocabListModal() {
+            const modal = document.getElementById('vocab-list-modal');
+            if (modal.classList.contains('hidden')) {
+                // Populate list
+                const grid = document.getElementById('vocab-modal-grid');
+                grid.innerHTML = photoVocabulary.map((v, idx) => `
+                    <button onclick="jumpToVocab(${v.id})" class="p-3 rounded-2xl bg-washi hover:bg-indigoJP/5 border border-stone-200/80 flex items-center gap-3 text-left transition-colors">
+                        <div class="w-11 h-11 rounded-xl bg-white p-1.5 shrink-0 border border-stone-100">${v.svg}</div>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-jp font-bold text-base text-indigoJP truncate">${v.kana}</div>
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="font-romaji font-extrabold text-vermilion">${v.romaji}</span>
+                                <span class="text-mutedInk truncate">• ${v.thai}</span>
+                            </div>
+                        </div>
+                    </button>
+                `).join('');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function jumpToVocab(id) {
+            const foundIdx = vocabDeck.findIndex(v => v.id === id);
+            if (foundIdx !== -1) {
+                vocabIndex = foundIdx;
+                renderVocabCard();
+            }
+            toggleVocabListModal();
+        }
+
+        /* =====================================================================
+           8. SECTION 4 LOGIC: REVIEW QUIZ (4-CHOICE ROMAJI & TYPING ROMAJI)
+           ===================================================================== */
+        function setQuizFormat(format) {
+            quizFormat = format;
+            const choiceBtn = document.getElementById('quiz-format-choice');
+            const typingBtn = document.getElementById('quiz-format-typing');
+            const subtitleHint = document.getElementById('quiz-subtitle-hint');
+            const actionHint = document.getElementById('quiz-action-hint');
+
+            if (format === 'choice') {
+                choiceBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-vermilion text-white shadow-xs transition-all';
+                typingBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-mutedInk hover:text-indigoJP transition-all';
+                subtitleHint.textContent = 'ดูตัวอักษร/คำศัพท์ แล้วเลือกคำอ่านโรมาจิ (Romaji) ที่ถูกต้องจาก 4 ตัวเลือก';
+                actionHint.textContent = 'เลือกคำอ่านโรมาจิที่ถูกต้อง';
+            } else {
+                typingBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-vermilion text-white shadow-xs transition-all';
+                choiceBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-mutedInk hover:text-indigoJP transition-all';
+                subtitleHint.textContent = 'ดูตัวอักษร/คำศัพท์ แล้วพิมพ์คำอ่านโรมาจิ (Romaji) ให้ถูกต้อง';
+                actionHint.textContent = 'พิมพ์โรมาจิแล้วกด Enter';
+            }
+            nextQuizQuestion();
+        }
+
+        function setQuizMode(mode) {
+            quizMode = mode;
+            ['mixed', 'char', 'vocab'].forEach(m => {
+                const btn = document.getElementById(`quiz-mode-${m}`);
+                if (m === mode) {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigoJP text-white shadow-xs transition-all';
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-mutedInk hover:text-indigoJP transition-all';
+                }
+            });
+            nextQuizQuestion();
+        }
+
+        // Build 4 distinct Romaji options (1 correct + 3 plausible distractors from the SAME category)
+        function generateRomajiChoices(targetItem) {
+            const sameCategoryPool = targetItem.kind === 'char' ? katakanaCharacters : photoVocabulary;
+            const correctRomaji = targetItem.romaji;
+
+            // Gather unique candidate romaji readings excluding the correct answer
+            let candidates = Array.from(new Set(
+                sameCategoryPool
+                    .map(item => item.romaji)
+                    .filter(r => r.toLowerCase() !== correctRomaji.toLowerCase())
+            ));
+
+            // Prioritize similar-looking/similar-length distractors for smarter practice
+            const firstLetter = correctRomaji[0];
+            const targetLen = correctRomaji.length;
+            candidates.sort(() => Math.random() - 0.5);
+            candidates.sort((a, b) => {
+                const scoreA = (a[0] === firstLetter ? 2 : 0) + (Math.abs(a.length - targetLen) <= 1 ? 1 : 0);
+                const scoreB = (b[0] === firstLetter ? 2 : 0) + (Math.abs(b.length - targetLen) <= 1 ? 1 : 0);
+                return scoreB - scoreA;
+            });
+
+            // Take top 6 plausible ones and randomly pick 3 so distractors stay varied
+            const topPool = candidates.slice(0, 8).sort(() => Math.random() - 0.5);
+            const distractors = topPool.slice(0, 3);
+
+            const options = [correctRomaji, ...distractors];
+            // Shuffle final 4 choices
+            for (let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+            return options;
+        }
+
+        function renderQuizChoices() {
+            const container = document.getElementById('quiz-choices-container');
+            const labels = ['A', 'B', 'C', 'D'];
+            container.innerHTML = currentQuizChoices.map((romajiOpt, idx) => `
+                <button type="button" onclick="selectQuizChoice(${idx})" id="quiz-choice-btn-${idx}"
+                    class="p-4 rounded-2xl bg-washi hover:bg-indigoJP/5 border-2 border-stone-200 hover:border-indigoJP text-left flex items-center gap-3 transition-all active:scale-95 shadow-2xs cursor-pointer">
+                    <span class="w-8 h-8 rounded-xl bg-white border border-stone-200 text-indigoJP font-romaji font-extrabold text-sm flex items-center justify-center shrink-0">
+                        ${labels[idx]}
+                    </span>
+                    <span class="font-romaji font-extrabold text-lg sm:text-xl text-ink break-all">
+                        ${romajiOpt}
+                    </span>
+                </button>
+            `).join('');
+        }
+
+        function nextQuizQuestion() {
+            isQuizAnswered = false;
+            
+            // Pick pool based on mode
+            let pool = [];
+            if (quizMode === 'char') {
+                pool = katakanaCharacters.map(c => ({
+                    kind: 'char',
+                    kana: c.kana,
+                    romaji: c.romaji,
+                    alt: c.alt,
+                    meaning: `เสียงไทย: ${c.thai} (${c.row})`,
+                    svg: null
+                }));
+            } else if (quizMode === 'vocab') {
+                pool = photoVocabulary.map(v => ({
+                    kind: 'vocab',
+                    kana: v.kana,
+                    romaji: v.romaji,
+                    alt: v.alt,
+                    meaning: v.thai,
+                    svg: v.svg
+                }));
+            } else {
+                // Mixed pool
+                const chars = katakanaCharacters.map(c => ({
+                    kind: 'char', kana: c.kana, romaji: c.romaji, alt: c.alt, meaning: `เสียงไทย: ${c.thai}`, svg: null
+                }));
+                const vocabs = photoVocabulary.map(v => ({
+                    kind: 'vocab', kana: v.kana, romaji: v.romaji, alt: v.alt, meaning: v.thai, svg: v.svg
+                }));
+                pool = [...chars, ...vocabs];
+            }
+
+            // Pick random item (avoid immediate repeat if possible)
+            let candidate = pool[Math.floor(Math.random() * pool.length)];
+            if (currentQuizItem && pool.length > 1 && candidate.kana === currentQuizItem.kana) {
+                candidate = pool[(pool.indexOf(candidate) + 1) % pool.length];
+            }
+            currentQuizItem = candidate;
+
+            // Update UI: Show ONLY Katakana prompt
+            document.getElementById('quiz-question-badge').textContent = currentQuizItem.kind === 'char' ? 'คำถามหมวดตัวอักษร' : 'คำถามหมวดคำศัพท์';
+            document.getElementById('quiz-prompt-kana').textContent = currentQuizItem.kana;
+
+            // Hide Feedback Box
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+
+            const choicesContainer = document.getElementById('quiz-choices-container');
+            const formEl = document.getElementById('quiz-form');
+            const inputEl = document.getElementById('quiz-input');
+
+            if (quizFormat === 'choice') {
+                formEl.classList.add('hidden');
+                choicesContainer.classList.remove('hidden');
+                currentQuizChoices = generateRomajiChoices(currentQuizItem);
+                renderQuizChoices();
+            } else {
+                choicesContainer.classList.add('hidden');
+                formEl.classList.remove('hidden');
+                inputEl.value = '';
+                setTimeout(() => inputEl.focus(), 50);
+            }
+        }
+
+        function selectQuizChoice(selectedIndex) {
+            if (isQuizAnswered) return;
+            isQuizAnswered = true;
+            quizTotalCount++;
+
+            const chosenRomaji = currentQuizChoices[selectedIndex];
+            const isCorrect = chosenRomaji.toLowerCase() === currentQuizItem.romaji.toLowerCase();
+
+            // Highlight selected & correct choice buttons
+            currentQuizChoices.forEach((opt, idx) => {
+                const btn = document.getElementById(`quiz-choice-btn-${idx}`);
+                if (!btn) return;
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-indigoJP/5', 'hover:border-indigoJP', 'active:scale-95', 'cursor-pointer');
+
+                if (opt.toLowerCase() === currentQuizItem.romaji.toLowerCase()) {
+                    // Correct choice in emerald green
+                    btn.className = 'p-4 rounded-2xl bg-emerald-100 border-2 border-matcha text-left flex items-center gap-3 shadow-xs';
+                    btn.querySelector('span:first-child').className = 'w-8 h-8 rounded-xl bg-matcha text-white font-romaji font-extrabold text-sm flex items-center justify-center shrink-0';
+                    btn.querySelector('span:last-child').className = 'font-romaji font-black text-lg sm:text-xl text-matcha break-all';
+                } else if (idx === selectedIndex && !isCorrect) {
+                    // Wrong selected choice in rose red
+                    btn.className = 'p-4 rounded-2xl bg-rose-100 border-2 border-rose-500 text-left flex items-center gap-3 shadow-xs';
+                    btn.querySelector('span:first-child').className = 'w-8 h-8 rounded-xl bg-rose-600 text-white font-romaji font-extrabold text-sm flex items-center justify-center shrink-0';
+                    btn.querySelector('span:last-child').className = 'font-romaji font-black text-lg sm:text-xl text-rose-700 break-all';
+                } else {
+                    // Neutral dimmed other options
+                    btn.className = 'p-4 rounded-2xl bg-washi/60 border-2 border-stone-200/60 opacity-55 text-left flex items-center gap-3';
+                }
+            });
+
+            finalizeQuizAnswer(isCorrect, chosenRomaji, false);
+        }
+
+        function submitQuizAnswer(event) {
+            event.preventDefault();
+            if (isQuizAnswered) return;
+
+            const inputEl = document.getElementById('quiz-input');
+            const rawAnswer = inputEl.value.trim().toLowerCase();
+            if (!rawAnswer) {
+                inputEl.focus();
+                return;
+            }
+
+            isQuizAnswered = true;
+            quizTotalCount++;
+
+            // Normalize user answer (remove spaces/hyphens)
+            const cleanUser = rawAnswer.replace(/[\s\-]/g, '');
+            const validAnswers = currentQuizItem.alt.map(a => a.toLowerCase().replace(/[\s\-]/g, ''));
+            const isCorrect = validAnswers.includes(cleanUser);
+
+            finalizeQuizAnswer(isCorrect, rawAnswer, true);
+        }
+
+        function finalizeQuizAnswer(isCorrect, userAnswerText, hideForm) {
+            if (isCorrect) {
+                quizCorrectCount++;
+                quizStreakCount++;
+            } else {
+                quizStreakCount = 0;
+            }
+
+            // Update score counters
+            document.getElementById('quiz-score-correct').textContent = quizCorrectCount;
+            document.getElementById('quiz-score-total').textContent = quizTotalCount;
+            document.getElementById('quiz-streak').textContent = `${quizStreakCount} 🔥`;
+
+            // Configure Status Banner
+            const banner = document.getElementById('quiz-status-banner');
+            const icon = document.getElementById('quiz-status-icon');
+            const title = document.getElementById('quiz-status-title');
+            const userAnsDisp = document.getElementById('quiz-user-answer-display');
+
+            if (isCorrect) {
+                banner.className = 'p-4 rounded-2xl flex items-center justify-between bg-emerald-100 text-matcha border border-emerald-200';
+                icon.textContent = '✅';
+                title.textContent = 'ถูกต้อง! ยอดเยี่ยมมาก';
+                userAnsDisp.textContent = `คำตอบของคุณ: "${userAnswerText}"`;
+            } else {
+                banner.className = 'p-4 rounded-2xl flex items-center justify-between bg-rose-100 text-rose-700 border border-rose-200';
+                icon.textContent = '❌';
+                title.textContent = 'ยังไม่ถูกต้อง ลองดูเฉลยด้านล่างนะ';
+                userAnsDisp.textContent = `คำตอบของคุณ: "${userAnswerText}"`;
+            }
+
+            // Populate Side-by-Side Katakana & Romaji Reveal
+            document.getElementById('quiz-reveal-kana').textContent = currentQuizItem.kana;
+            document.getElementById('quiz-reveal-romaji').textContent = currentQuizItem.romaji;
+            document.getElementById('quiz-reveal-meaning').textContent = currentQuizItem.meaning;
+
+            const svgContainer = document.getElementById('quiz-reveal-svg');
+            if (currentQuizItem.svg) {
+                svgContainer.innerHTML = currentQuizItem.svg;
+                svgContainer.classList.remove('hidden');
+            } else {
+                svgContainer.innerHTML = '';
+                svgContainer.classList.add('hidden');
+            }
+
+            // Switch visible views
+            if (hideForm) {
+                document.getElementById('quiz-form').classList.add('hidden');
+            }
+            document.getElementById('quiz-feedback-box').classList.remove('hidden');
+
+            // Auto-speak Japanese pronunciation on reveal
+            speakJapanese(currentQuizItem.kana);
+
+            // Focus next button for smooth flow
+            setTimeout(() => document.getElementById('quiz-next-btn').focus(), 100);
+        }
+
+        function speakCurrentQuiz() {
+            if (currentQuizItem) {
+                speakJapanese(currentQuizItem.kana);
+            }
+        }
+
+        /* =====================================================================
+           9. START SCREEN & INITIALIZATION ON WINDOW LOAD
+           ===================================================================== */
+        let isStartScreenOpen = true;
+
+        function enterApp() {
+            const startScreen = document.getElementById('start-screen');
+            if (!startScreen) return;
+            isStartScreenOpen = false;
+            startScreen.classList.add('start-screen-hidden');
+            setTimeout(() => {
+                startScreen.classList.add('hidden');
+            }, 500);
+        }
+
+        function showStartScreen() {
+            closeDrawer();
+            const startScreen = document.getElementById('start-screen');
+            if (!startScreen) return;
+            isStartScreenOpen = true;
+            startScreen.classList.remove('hidden');
+            // Trigger reflow so transition plays smoothly
+            void startScreen.offsetWidth;
+            startScreen.classList.remove('start-screen-hidden');
+        }
+
+        // Allow pressing Enter or Space on the Start Screen to enter immediately
+        document.addEventListener('keydown', (e) => {
+            if (isStartScreenOpen && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                enterApp();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderChart();
+            renderCharCard();
+            renderVocabCard();
+        });
+    </script>
+</body>
+</html>
